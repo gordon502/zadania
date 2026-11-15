@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramy ER — ściąga</title>
+<style>
+  :root{
+    --tlo:#f4f6fb; --karta:#ffffff; --granat:#1e3a8a; --niebieski:#2563eb; --jasny:#dbeafe;
+    --zielony:#15803d; --jasnyziel:#dcfce7; --pomarancz:#c2410c; --jasnypom:#ffedd5;
+    --fiolet:#6d28d9; --jasnyfiol:#ede9fe; --czerwony:#b91c1c; --jasnyczer:#fee2e2;
+    --szary:#475569; --linia:#cbd5e1; --zolty:#fef3c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px 18px 60px;background:var(--tlo);color:#0f172a;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:17px;line-height:1.5}
+  .strona{max-width:1180px;margin:0 auto}
+  h1{font-size:2.6rem;text-align:center;margin:0 0 6px;color:var(--granat);letter-spacing:-.5px}
+  .podtytul{text-align:center;color:var(--szary);font-size:1.15rem;margin:0 0 30px}
+  h2{font-size:1.9rem;color:var(--granat);margin:46px 0 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h2 .nr{background:var(--granat);color:#fff;border-radius:12px;width:46px;height:46px;display:inline-flex;
+    align-items:center;justify-content:center;font-size:1.4rem;flex:none}
+  h3{font-size:1.25rem;color:var(--granat);margin:24px 0 8px}
+  .wstep{color:var(--szary);margin:0 0 16px;font-size:1.05rem}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;background:#e2e8f0;padding:0 5px;border-radius:4px;font-size:.92em}
+  .karta{background:var(--karta);border:2px solid var(--linia);border-radius:16px;padding:16px 18px;margin-top:14px}
+  .rysunek{background:#fff;border:2px solid var(--linia);border-radius:16px;padding:12px;margin-top:14px;overflow-x:auto}
+  .rysunek svg{max-width:100%;height:auto;display:block;margin:0 auto}
+  .rysunek .podpis{font-size:.92rem;color:var(--szary);text-align:center;margin-top:6px}
+  .trzy{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .trzy>div{background:#fff;border:2px solid var(--linia);border-radius:14px;padding:12px 14px}
+  .trzy h4{margin:0 0 6px;font-size:1.1rem}
+  .trzy .chen h4{color:#b45309}.trzy .martin h4{color:var(--granat)}.trzy .des h4{color:var(--zielony)}
+  .trzy p{margin:4px 0;font-size:.98rem}
+  table.t{border-collapse:collapse;width:100%;background:#fff;font-size:1rem;margin-top:12px}
+  table.t th,table.t td{border:2px solid var(--linia);padding:7px 12px;vertical-align:top;text-align:left}
+  table.t thead th{background:var(--granat);color:#fff}
+  table.t tbody th{background:#f1f5f9;color:var(--granat);white-space:nowrap}
+  table.t td.sym{width:170px;text-align:center;vertical-align:middle}
+  .zdanie{font-size:1.15rem;background:#fff;border-left:6px solid var(--niebieski);border-radius:0 12px 12px 0;
+    padding:10px 16px;margin:10px 0}
+  .zdanie b.m{color:var(--czerwony)}.zdanie b.l{color:var(--fiolet)}
+  .pary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .para{background:#fff;border:2px solid var(--linia);border-radius:14px;padding:10px 14px}
+  .para svg{max-width:100%;height:auto;display:block;margin:4px auto}
+  .para .opis{font-size:.95rem;margin:4px 0 0}
+  .uwaga{background:var(--jasnyczer);border-left:6px solid var(--czerwony);border-radius:0 12px 12px 0;padding:10px 16px;margin-top:14px}
+  .uwaga b{color:var(--czerwony)}
+  .dobrze{background:var(--jasnyziel);border-left:6px solid var(--zielony);border-radius:0 12px 12px 0;padding:10px 16px;margin-top:14px}
+  .info{background:var(--jasny);border-left:6px solid var(--niebieski);border-radius:0 12px 12px 0;padding:10px 16px;margin-top:14px}
+  ol.kroki{counter-reset:k;list-style:none;padding:0;margin:12px 0 0}
+  ol.kroki>li{counter-increment:k;background:#fff;border:2px solid var(--linia);border-radius:12px;padding:10px 14px 10px 58px;
+    margin:8px 0;position:relative}
+  ol.kroki>li::before{content:counter(k);position:absolute;left:12px;top:10px;width:34px;height:34px;border-radius:10px;
+    background:var(--granat);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  ul.bledy li{margin:4px 0}
+  .legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
+  .legenda>div{background:#fff;border:2px solid var(--linia);border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:center}
+  .legenda svg{flex:none}
+  .ksztalt{flex:none;width:96px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+  .k-encja{background:#dbeafe;border:2.2px solid #1e3a8a;color:#1e3a8a}
+  .k-atr{background:#fff;border:1.5px solid #475569;border-radius:50%;font-weight:400}
+  .k-pk{text-decoration:underline}
+  @media (max-width:800px){.trzy,.pary{grid-template-columns:1fr}h1{font-size:2rem}}
+  @media print{
+    body{background:#fff;padding:0;font-size:12.5px}
+    .karta,.rysunek,.trzy>div,.para,ol.kroki>li,.legenda>div{break-inside:avoid}
+    .przelam{break-before:page}
+    h2{margin-top:20px}
+  }
+</style>
+</head>
+<body>
+<div class="strona">
+
+<h1>Diagramy ER — ściąga</h1>
+<p class="podtytul">Baza <code>szkola</code> narysowana na trzy sposoby: notacja Chena, notacja Martina („kurza stopka”) i widok Projektant w phpMyAdmin</p>
+
+<!-- =============================================================== 1 -->
+<h2><span class="nr">1</span> Jedna baza — trzy rysunki</h2>
+<p class="wstep">Diagram ER (<b>E</b>ncje i <b>R</b>elacje-związki) opisuje kawałek rzeczywistości: co w niej jest i jak to się ze sobą łączy. Rysujemy go <b>zanim</b> powstaną tabele — dlatego na diagramie Chena i Martina <b>nie ma kluczy obcych ani tabel łączących</b>. Związek pokazuje linia.</p>
+<div class="trzy">
+  <div class="chen"><h4>Notacja Chena</h4>
+    <p>Encja = prostokąt, atrybut = elipsa, związek = romb z czasownikiem.</p>
+    <p>Dobra do <b>rozmowy z klientem</b> — widać, co się z czym wiąże i jakim czasownikiem.</p></div>
+  <div class="martin"><h4>Notacja Martina (kurza stopka)</h4>
+    <p>Encja = prostokąt z listą atrybutów, związek = linia z symbolami na końcach.</p>
+    <p>Zwięzła — <b>najczęściej spotykana</b> w programach do projektowania baz.</p></div>
+  <div class="des"><h4>phpMyAdmin — Projektant</h4>
+    <p>To <b>nie jest notacja</b>, tylko rysunek <b>gotowych tabel</b> z MySQL: kolumny, typy, klucze i linie między nimi.</p>
+    <p>Taki rysunek (albo podobny z programu DBDesigner) dostaniesz <b>na egzaminie INF.03</b>.</p></div>
+</div>
+
+<!-- =============================================================== 2 -->
+<h2 class="przelam"><span class="nr">2</span> Każdy związek czytamy dwa razy</h2>
+<p class="wstep">Każdy związek ma dwa końce, więc czytamy go w obie strony. Za każdym razem zadajemy <b>dwa pytania</b>:</p>
+<table class="t">
+  <thead><tr><th>Pytanie</th><th>Odpowiedź</th><th>Fachowo</th></tr></thead>
+  <tbody>
+    <tr><th>Z iloma <b>najwyżej</b>?</th><td><b>jednym</b> albo <b>wieloma</b></td><td><b>liczność</b> (krotność) — stąd 1:1, 1:N, N:M</td></tr>
+    <tr><th>Czy <b>zawsze</b> z co najmniej jednym?</th><td><b>musi</b> (co najmniej jeden) albo <b>może</b> (może być zero)</td><td><b>opcjonalność</b> — związek obowiązkowy albo opcjonalny</td></tr>
+  </tbody>
+</table>
+<div class="zdanie">Każdy/Każda <b>A</b> &nbsp;<b class="l">musi / może</b>&nbsp; [czasownik] &nbsp;<b class="m">jednego / wielu</b>&nbsp; <b>B</b>.</div>
+<h3>Przykład: klasa — uczeń</h3>
+<div class="zdanie">Każdy uczeń <b class="l">musi</b> należeć do <b class="m">dokładnie jednej</b> klasy.<br>
+Każda klasa <b class="l">musi</b> mieć <b class="m">co najmniej jednego</b> ucznia i może mieć <b class="m">wielu</b> <span style="color:var(--szary)">(w naszej szkole nie ma pustych klas)</span>.</div>
+<h3>Przykład: nauczyciel — klasa (wychowawstwo)</h3>
+<div class="zdanie">Każda klasa <b class="l">musi</b> mieć <b class="m">dokładnie jednego</b> wychowawcę.<br>
+Każdy nauczyciel <b class="l">może</b> być wychowawcą <b class="m">najwyżej jednej</b> klasy <span style="color:var(--szary)">(wielu nauczycieli nie jest wychowawcami)</span>.</div>
+<table class="t">
+  <thead><tr><th>„musi / może” + „jeden / wielu”</th><th>Mówimy</th><th>Zapis</th><th>Przykład z bazy <code>szkola</code></th></tr></thead>
+  <tbody>
+    <tr><th>musi + jeden</th><td>dokładnie jeden</td><td><code>1..1</code></td><td>uczeń → jego klasa</td></tr>
+    <tr><th>może + jeden</th><td>zero albo jeden (najwyżej jeden)</td><td><code>0..1</code></td><td>nauczyciel → klasa, której jest wychowawcą</td></tr>
+    <tr><th>musi + wielu</th><td>co najmniej jeden</td><td><code>1..N</code></td><td>klasa → jej uczniowie</td></tr>
+    <tr><th>może + wielu</th><td>dowolnie wiele, także zero</td><td><code>0..N</code></td><td>uczeń → koła, na które chodzi</td></tr>
+  </tbody>
+</table>
+<div class="info"><b>Skąd to wiemy?</b> Z <b>opisu klienta</b>. Szukaj słów: <i>każdy, zawsze, musi, dokładnie</i> (→ musi) oraz <i>może, czasem, nie każdy, część, jeszcze nie, najwyżej</i> (→ może).</div>
+
+<!-- =============================================================== 3 -->
+<h2 class="przelam"><span class="nr">3</span> Notacja Chena</h2>
+<div class="legenda">
+  <div><span class="ksztalt k-encja">UCZEŃ</span><span><b>Encja</b> — prostokąt, nazwa w liczbie pojedynczej</span></div>
+  <div><span class="ksztalt k-atr">imie</span><span><b>Atrybut</b> — elipsa połączona z encją</span></div>
+  <div><span class="ksztalt k-atr k-pk"><b>id</b></span><span><b>Klucz</b> — atrybut <u>podkreślony</u></span></div>
+  <div><span class="ksztalt"><svg width="96" height="40"><polygon points="48,2 94,20 48,38 2,20" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/><text x="48" y="24" font-size="11" font-weight="700" text-anchor="middle" fill="#78350f" font-family="Segoe UI,Arial">należy do</text></svg></span><span><b>Związek</b> — romb z czasownikiem</span></div>
+  <div><span class="ksztalt" style="color:#b91c1c;font-size:1.3rem">1 &nbsp;N &nbsp;M</span><span><b>Liczność</b> — przy końcu linii</span></div>
+  <div><span class="ksztalt"><svg width="90" height="20"><line x1="0" y1="7" x2="90" y2="7" stroke="#0f172a" stroke-width="1.5"/><line x1="0" y1="13" x2="90" y2="13" stroke="#0f172a" stroke-width="1.5"/></svg></span><span><b>Podwójna linia</b> — „musi” (każdy egzemplarz bierze udział)</span></div>
+</div>
+<div class="rysunek"><svg class="diagram" viewBox="0 0 1181.4 472.3" width="1181.4" height="472.3" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ER szkola w notacji Chena" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(12.9,-21.2)">
+<line x1="32.1" y1="65.2" x2="80.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="76.4" y1="60.8" x2="102.3" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="133.1" y1="62.1" x2="125.5" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="193.3" y1="68.2" x2="155.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="482" y1="65.8" x2="524.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="530.9" y1="61.7" x2="548" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="581.8" y1="61.8" x2="569" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="628.8" y1="67.9" x2="592.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="877.5" y1="63.7" x2="947" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="932.8" y1="60.3" x2="973" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1002.6" y1="62.2" x2="1001.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1082.6" y1="69.7" x2="1041" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="66.8" y1="442.5" x2="94.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="111.8" y1="452.5" x2="116.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="162.2" y1="440" x2="141.1" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="472.5" y1="444.7" x2="520.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="519.6" y1="448.8" x2="543.5" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="565.8" y1="447.9" x2="562.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="620.3" y1="440" x2="590.2" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="880.9" y1="446.1" x2="948.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="933.7" y1="449.9" x2="973.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="985.7" y1="448" x2="994.1" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1063" y1="439.1" x2="1032.2" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="187.6" y1="110" x2="255.6" y2="110" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="504" y1="112.7" x2="424.4" y2="112.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="504" y1="107.3" x2="424.4" y2="107.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="562.7" y1="130" x2="562.7" y2="230" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="557.3" y1="130" x2="557.3" y2="230" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="557.3" y1="380" x2="557.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="562.7" y1="380" x2="562.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="120" y1="130" x2="120" y2="230" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="117.3" y1="380" x2="117.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="122.7" y1="380" x2="122.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="504" y1="400" x2="403.7" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="176" y1="400" x2="276.3" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="340" y1="355.5" x2="340" y2="375" stroke="#64748b" stroke-width="1.3"/>
+<line x1="616" y1="400" x2="723.1" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="944" y1="402.7" x2="836.9" y2="402.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="944" y1="397.3" x2="836.9" y2="397.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="1000" y1="130" x2="1000" y2="230" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="997.3" y1="380" x2="997.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="1002.7" y1="380" x2="1002.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<ellipse cx="17.9" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="65.7" cy="48.7" rx="24" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="136.7" cy="48.7" rx="40" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="211.3" cy="58" rx="27.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="468.3" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="523.1" cy="48.7" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="587.7" cy="48.7" rx="26.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="645" cy="58" rx="23.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="862.3" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="917.1" cy="48.7" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1003.4" cy="48.7" rx="48.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1106.6" cy="58" rx="48" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="54.8" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="109.6" cy="466" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="174.8" cy="452" rx="27.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="458.3" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="509.3" cy="461.3" rx="27.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="567.5" cy="461.3" rx="24" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="638.5" cy="452" rx="40" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="865.7" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="918.4" cy="461.3" rx="28.9" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="981.8" cy="461.3" rx="27.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1083.6" cy="452" rx="67.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="340,85 424.4,110 340,135 255.6,110" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="560,230 615.3,255 560,280 504.7,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="120,230 173.8,255 120,280 66.2,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="340,375 403.7,400 340,425 276.3,400" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<ellipse cx="340" cy="342" rx="48.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="780,375 836.9,400 780,425 723.1,400" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="1000,230 1049.5,255 1000,280 950.5,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<rect x="52.4" y="90" width="135.2" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="504" y="90" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="936.3" y="90" width="127.4" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="64" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="504" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="944" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="17.9" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="12.1" y1="64.5" x2="23.7" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="65.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">imie</text>
+<text x="136.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwisko</text>
+<text x="211.3" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">email</text>
+<text x="468.3" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="462.5" y1="64.5" x2="474.1" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="523.1" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="587.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">profil</text>
+<text x="645" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">sala</text>
+<text x="862.3" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="856.5" y1="64.5" x2="868.1" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="917.1" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="1003.4" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">godziny_tyg</text>
+<text x="1106.6" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">rozszerzony</text>
+<text x="54.8" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="49" y1="458.5" x2="60.6" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="109.6" y="470.3" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="174.8" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">dzien</text>
+<text x="458.3" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="452.5" y1="458.5" x2="464.1" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="509.3" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">pesel</text>
+<text x="567.5" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">imie</text>
+<text x="638.5" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwisko</text>
+<text x="865.7" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="859.9" y1="458.5" x2="871.6" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="918.4" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">ocena</text>
+<text x="981.8" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">waga</text>
+<text x="1083.6" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">data_wystawienia</text>
+<text x="204.6" y="127.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="487" y="103.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="340" y="114.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">jest wychowawcą</text>
+<text x="548" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="572" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="560" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">należy do</text>
+<text x="108" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="132" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="120" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">prowadzi</text>
+<text x="487" y="393.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">M</text>
+<text x="193" y="417.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="340" y="404.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">zapisuje się</text>
+<text x="340" y="346.3" font-size="12.5" text-anchor="middle" fill="#0f172a">data_zapisu</text>
+<text x="633" y="417.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="927" y="393.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="780" y="404.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">otrzymuje</text>
+<text x="988" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="1012" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="1000" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">dotyczy</text>
+<text x="120" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">NAUCZYCIEL</text>
+<text x="560" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">KLASA</text>
+<text x="1000" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">PRZEDMIOT</text>
+<text x="120" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">KOŁO</text>
+<text x="560" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">UCZEŃ</text>
+<text x="1000" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">OCENA</text>
+</g></svg>
+  <div class="podpis">Baza <code>szkola</code> w notacji Chena (na diagramie Chena rysujemy klucz i kilka ważnych atrybutów — wszystkie są w notacji Martina)</div></div>
+<h3>Jak czytać — krok po kroku</h3>
+<div class="pary">
+  <div class="para"><svg class="diagram" viewBox="0 0 440 64" width="440" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLASA — należy do — UCZEŃ" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="31.3" x2="166.7" y2="31.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="88" y1="36.7" x2="166.7" y2="36.7" stroke="#0f172a" stroke-width="1.5"/>
+<text x="102" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<line x1="273.3" y1="31.3" x2="352" y2="31.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="273.3" y1="36.7" x2="352" y2="36.7" stroke="#0f172a" stroke-width="1.5"/>
+<text x="338" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<polygon points="220,10 273.3,34 220,58 166.7,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="220" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">należy do</text>
+<rect x="4" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="46" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">KLASA</text>
+<rect x="352" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="394" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">UCZEŃ</text>
+</svg>
+    <p class="opis"><b>Liczność:</b> „N” stoi przy UCZNIU → jedna klasa ma <b>wielu</b> uczniów. „1” stoi przy KLASIE → uczeń ma <b>jedną</b> klasę.<br>
+    <b>Opcjonalność:</b> linia przy UCZNIU jest podwójna → <b>każdy</b> uczeń <b>musi</b> mieć klasę. Przy KLASIE też podwójna → każda klasa musi mieć uczniów.</p></div>
+  <div class="para"><svg class="diagram" viewBox="0 0 440 64" width="440" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NAUCZYCIEL — jest wychowawcą — KLASA" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="126" y1="34" x2="156.6" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<text x="140" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<line x1="321.4" y1="31.3" x2="352" y2="31.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="321.4" y1="36.7" x2="352" y2="36.7" stroke="#0f172a" stroke-width="1.5"/>
+<text x="338" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<polygon points="239,10 321.4,34 239,58 156.6,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="239" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">jest wychowawcą</text>
+<rect x="4" y="16" width="122" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="65" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">NAUCZYCIEL</text>
+<rect x="352" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="394" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">KLASA</text>
+</svg>
+    <p class="opis"><b>Liczność:</b> 1 i 1 → związek <b>1:1</b>.<br>
+    <b>Opcjonalność:</b> przy KLASIE podwójna → każda klasa <b>musi</b> mieć wychowawcę. Przy NAUCZYCIELU pojedyncza → nauczyciel <b>może</b> nie być wychowawcą.</p></div>
+</div>
+<div class="dobrze"><b>Związek N:M z atrybutem:</b> data zapisu na koło nie opisuje ani samego ucznia, ani samego koła — dopiero <b>parę</b> uczeń–koło. Dlatego w Chenie jej elipsa wisi <b>przy rombie</b> „zapisuje się”.</div>
+
+<!-- =============================================================== 4 -->
+<h2 class="przelam"><span class="nr">4</span> Notacja Martina — „kurza stopka”</h2>
+<p class="wstep">Na każdym końcu linii są <b>dwa znaki</b>. Znak <b>przy prostokącie</b> mówi „najwyżej ilu” (kreska = jeden, stopka = wielu). Znak <b>dalej od prostokąta</b> mówi „najmniej ilu” (kreska = jeden, kółko = zero).</p>
+<table class="t">
+  <thead><tr><th>Koniec linii przy encji B</th><th>Czytamy</th><th>Zapis</th><th>Zdanie</th></tr></thead>
+  <tbody>
+    <tr><td class="sym"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (1, 1)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="107" y1="9" x2="107" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="98" y1="9" x2="98" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><th>dokładnie jeden</th><td><code>1..1</code></td><td>A musi mieć dokładnie jedno B</td></tr>
+    <tr><td class="sym"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (0, 1)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="107" y1="9" x2="107" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="94" cy="17" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><th>zero albo jeden</th><td><code>0..1</code></td><td>A może mieć najwyżej jedno B</td></tr>
+    <tr><td class="sym"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (1, &#x27;N&#x27;)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="26" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="94" y1="9" x2="94" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><th>jeden albo wiele</th><td><code>1..N</code></td><td>A musi mieć co najmniej jedno B</td></tr>
+    <tr><td class="sym"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (0, &#x27;N&#x27;)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="26" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="90" cy="17" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><th>zero albo wiele</th><td><code>0..N</code></td><td>A może mieć dowolnie wiele B (także zero)</td></tr>
+  </tbody>
+</table>
+<div class="rysunek"><svg class="diagram" viewBox="0 0 1064.5 507.5" width="1064.5" height="507.5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ER szkola w notacji Martina" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(-39.9,-34)">
+<line x1="194.1" y1="110" x2="506" y2="110" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="203.1" y1="118" x2="203.1" y2="102" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="212.1" y1="118" x2="212.1" y2="102" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="497" y1="102" x2="497" y2="118" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="484" cy="110" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="160" x2="560" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="552" y1="169" x2="568" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="552" y1="178" x2="568" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="349.5" x2="569" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="349.5" x2="551" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="568" y1="342.5" x2="552" y2="342.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="160" x2="130" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="122" y1="169" x2="138" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="122" y1="178" x2="138" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="383.5" x2="139" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="383.5" x2="121" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="130" cy="372.5" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="491.2" y1="440" x2="396.8" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="482.2" y1="432" x2="482.2" y2="448" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="473.2" y1="432" x2="473.2" y2="448" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="411.8" y1="440" x2="396.8" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="411.8" y1="440" x2="396.8" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="422.8" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="184" y1="440" x2="278.4" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="193" y1="448" x2="193" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="202" y1="448" x2="202" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="263.4" y1="440" x2="278.4" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="263.4" y1="440" x2="278.4" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="252.4" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="628.8" y1="440" x2="921.6" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="637.8" y1="448" x2="637.8" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="646.8" y1="448" x2="646.8" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="906.6" y1="440" x2="921.6" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="906.6" y1="440" x2="921.6" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="895.6" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="160" x2="1000" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="992" y1="169" x2="1008" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="992" y1="178" x2="1008" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="375" x2="1009" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="375" x2="991" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="1000" cy="364" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="65.9" y="60" width="128.2" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M65.9,85 V64 a4,4 0 0 1 4,-4 H190.1 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="506" y="60" width="108" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M506,85 V64 a4,4 0 0 1 4,-4 H610 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="939.7" y="60" width="120.6" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M939.7,85 V64 a4,4 0 0 1 4,-4 H1056.3 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="76" y="398.5" width="108" height="83" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M76,423.5 V402.5 a4,4 0 0 1 4,-4 H180 a4,4 0 0 1 4,4 V423.5 Z" fill="#1e3a8a"/>
+<rect x="491.2" y="364.5" width="137.5" height="151" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M491.2,389.5 V368.5 a4,4 0 0 1 4,-4 H624.8 a4,4 0 0 1 4,4 V389.5 Z" fill="#1e3a8a"/>
+<rect x="921.6" y="390" width="156.9" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M921.6,415 V394 a4,4 0 0 1 4,-4 H1074.4 a4,4 0 0 1 4,4 V415 Z" fill="#1e3a8a"/>
+<rect x="278.4" y="415.5" width="118.5" height="49" rx="4" fill="#fff" stroke="#6d28d9" stroke-width="2"/>
+<path d="M278.4,440.5 V419.5 a4,4 0 0 1 4,-4 H392.8 a4,4 0 0 1 4,4 V440.5 Z" fill="#6d28d9"/>
+<text x="350" y="100" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">jest wychowawcą</text>
+<text x="569" y="266.2" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">należy do</text>
+<text x="139" y="283.2" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">prowadzi</text>
+<text x="775.2" y="430" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">otrzymuje</text>
+<text x="1009" y="279" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">dotyczy</text>
+<text x="130" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">NAUCZYCIEL</text>
+<text x="73.9" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="97.9" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="97.9" y="118.5" font-size="12.5" fill="#0f172a">imie</text>
+<text x="97.9" y="135.5" font-size="12.5" fill="#0f172a">nazwisko</text>
+<text x="97.9" y="152.5" font-size="12.5" fill="#0f172a">email</text>
+<text x="560" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KLASA</text>
+<text x="514" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="538" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="538" y="118.5" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="538" y="135.5" font-size="12.5" fill="#0f172a">profil</text>
+<text x="538" y="152.5" font-size="12.5" fill="#0f172a">sala</text>
+<text x="1000" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">PRZEDMIOT</text>
+<text x="947.7" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="971.7" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="971.7" y="118.5" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="971.7" y="135.5" font-size="12.5" fill="#0f172a">godziny_tyg</text>
+<text x="971.7" y="152.5" font-size="12.5" fill="#0f172a">rozszerzony</text>
+<text x="130" y="416" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KOŁO</text>
+<text x="84" y="440" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="108" y="440" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="108" y="457" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="108" y="474" font-size="12.5" fill="#0f172a">dzien</text>
+<text x="560" y="382" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">UCZEŃ</text>
+<text x="499.2" y="406" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="523.2" y="406" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="523.2" y="423" font-size="12.5" fill="#0f172a">pesel</text>
+<text x="523.2" y="440" font-size="12.5" fill="#0f172a">imie</text>
+<text x="523.2" y="457" font-size="12.5" fill="#0f172a">nazwisko</text>
+<text x="523.2" y="474" font-size="12.5" fill="#0f172a">data_urodzenia</text>
+<text x="523.2" y="491" font-size="12.5" fill="#0f172a">email</text>
+<text x="523.2" y="508" font-size="12.5" fill="#0f172a">srednia</text>
+<text x="1000" y="407.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">OCENA</text>
+<text x="929.6" y="431.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="953.6" y="431.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="953.6" y="448.5" font-size="12.5" fill="#0f172a">ocena</text>
+<text x="953.6" y="465.5" font-size="12.5" fill="#0f172a">waga</text>
+<text x="953.6" y="482.5" font-size="12.5" fill="#0f172a">data_wystawienia</text>
+<text x="337.6" y="433" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">ZAPIS</text>
+<text x="310.4" y="457" font-size="12.5" fill="#0f172a">data_zapisu</text>
+</g></svg>
+  <div class="podpis">Baza <code>szkola</code> w notacji Martina. Fioletowa encja ZAPIS to <b>encja asocjacyjna</b> — patrz niżej.</div></div>
+<h3>Jak czytać — krok po kroku</h3>
+<div class="pary">
+  <div class="para"><svg class="diagram" viewBox="0 0 420 60" width="420" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLASA — UCZEŃ" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="30" x2="332" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="97" y1="38" x2="97" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="106" y1="38" x2="106" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="21" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="39" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="310" y1="22" x2="310" y2="38" stroke="#0f172a" stroke-width="1.8"/>
+<text x="210" y="21" font-size="12" font-style="italic" fill="#334155" text-anchor="middle">należy do</text>
+<rect x="4" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="46" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KLASA</text>
+<rect x="332" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="374" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">UCZEŃ</text>
+</svg>
+    <p class="opis">Od strony ucznia: patrzę na koniec przy KLASIE: <b>||</b> → każdy uczeń należy do <b>dokładnie jednej</b> klasy.<br>
+    Od strony klasy: patrzę na koniec przy UCZNIU: <b>|&lt;</b> → klasa ma <b>co najmniej jednego</b>, a może wielu uczniów.</p></div>
+  <div class="para"><svg class="diagram" viewBox="0 0 420 60" width="420" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NAUCZYCIEL — KLASA" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="122.5" y1="30" x2="332" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="131.5" y1="38" x2="131.5" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="140.5" y1="38" x2="140.5" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="323" y1="22" x2="323" y2="38" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="310" cy="30" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<text x="227.2" y="21" font-size="12" font-style="italic" fill="#334155" text-anchor="middle">jest wychowawcą</text>
+<rect x="4" y="14" width="118.5" height="32" rx="4" fill="#1e3a8a"/>
+<text x="63.2" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">NAUCZYCIEL</text>
+<rect x="332" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="374" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KLASA</text>
+</svg>
+    <p class="opis">Od strony klasy: koniec przy NAUCZYCIELU <b>||</b> → każda klasa ma <b>dokładnie jednego</b> wychowawcę.<br>
+    Od strony nauczyciela: koniec przy KLASIE <b>o|</b> → nauczyciel jest wychowawcą <b>zera albo jednej</b> klasy.</p></div>
+</div>
+<h3>N:M w notacji Martina</h3>
+<div class="pary">
+  <div class="para"><svg class="diagram" viewBox="0 0 420 60" width="420" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UCZEŃ — KOŁO" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="30" x2="332" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="103" y1="30" x2="88" y2="39" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="103" y1="30" x2="88" y2="21" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="114" cy="30" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="21" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="39" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="306" cy="30" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<text x="210" y="21" font-size="12" font-style="italic" fill="#334155" text-anchor="middle">zapisuje się</text>
+<rect x="4" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="46" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">UCZEŃ</text>
+<rect x="332" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="374" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KOŁO</text>
+</svg>
+    <p class="opis"><b>Bez atrybutów:</b> N:M rysujemy wprost — stopki na obu końcach. Uczeń może chodzić na wiele kół (albo na żadne), na koło może chodzić wielu uczniów (albo nikt).</p></div>
+  <div class="para"><svg class="diagram" viewBox="0 0 600 118" width="600" height="118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UCZEŃ — ZAPIS — KOŁO" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(80,59)">
+<line x1="54" y1="0" x2="160.8" y2="0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="63" y1="8" x2="63" y2="-8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="72" y1="8" x2="72" y2="-8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="145.8" y1="0" x2="160.8" y2="-9" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="145.8" y1="0" x2="160.8" y2="9" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="134.8" cy="0" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="386" y1="0" x2="279.2" y2="0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="377" y1="-8" x2="377" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="368" y1="-8" x2="368" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="294.2" y1="0" x2="279.2" y2="9" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="294.2" y1="0" x2="279.2" y2="-9" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="305.2" cy="0" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="-54" y="-33" width="108" height="66" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M-54,-8 V-29 a4,4 0 0 1 4,-4 H50 a4,4 0 0 1 4,4 V-8 Z" fill="#1e3a8a"/>
+<rect x="386" y="-33" width="108" height="66" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M386,-8 V-29 a4,4 0 0 1 4,-4 H490 a4,4 0 0 1 4,4 V-8 Z" fill="#1e3a8a"/>
+<rect x="160.8" y="-24.5" width="118.5" height="49" rx="4" fill="#fff" stroke="#6d28d9" stroke-width="2"/>
+<path d="M160.8,0.5 V-20.5 a4,4 0 0 1 4,-4 H275.2 a4,4 0 0 1 4,4 V0.5 Z" fill="#6d28d9"/>
+<text x="0" y="-15.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">UCZEŃ</text>
+<text x="-46" y="8.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="-22" y="8.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="-22" y="25.5" font-size="12.5" fill="#0f172a">imie</text>
+<text x="440" y="-15.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KOŁO</text>
+<text x="394" y="8.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="418" y="8.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="418" y="25.5" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="220" y="-7" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">ZAPIS</text>
+<text x="192.8" y="17" font-size="12.5" fill="#0f172a">data_zapisu</text>
+</g></svg>
+    <p class="opis"><b>Z atrybutem</b> (data zapisu): na linii nie ma gdzie go wpisać, więc rysujemy <b>encję asocjacyjną</b> — rzeczownik opisujący parę: <b>ZAPIS</b>. Jeden zapis = jeden uczeń + jedno koło.</p></div>
+</div>
+<div class="info">Encja asocjacyjna to nadal <b>opis rzeczywistości</b> („zapis na koło” istnieje naprawdę — jest w dzienniku). Tabelą łączącą <code>uczniowie_kola</code> stanie się dopiero w bazie danych.</div>
+
+<!-- =============================================================== 5 -->
+<h2 class="przelam"><span class="nr">5</span> Chen czy Martin — gdzie patrzeć?</h2>
+<table class="t">
+  <thead><tr><th>Chcę wiedzieć…</th><th>Chen</th><th>Martin</th></tr></thead>
+  <tbody>
+    <tr><th>ile najwyżej B ma jedno A</th><td>liczba (1 / N / M) przy <b>B</b></td><td>znak przy <b>B</b>, bliżej prostokąta: kreska albo stopka</td></tr>
+    <tr><th>czy każde A <b>musi</b> mieć B</th><td>linia przy <b>A</b>: podwójna = musi, pojedyncza = może</td><td>znak przy <b>B</b>, dalej od prostokąta: kreska = musi, kółko = może</td></tr>
+    <tr><th>atrybuty i klucz</th><td>elipsy, klucz podkreślony</td><td>lista w prostokącie, klucz oznaczony PK</td></tr>
+    <tr><th>N:M z atrybutem</th><td>elipsa przy rombie</td><td>encja asocjacyjna między encjami</td></tr>
+    <tr><th>klucze obce</th><td colspan="2">nie rysujemy — związek pokazuje romb / linia</td></tr>
+  </tbody>
+</table>
+<div class="uwaga"><b>Pułapka!</b> „Musi / może” w Chenie widać <b>przy własnej</b> encji (podwójna linia przy UCZNIU = każdy uczeń musi…), a w Martinie <b>przy drugiej</b> encji (kreska przy KLASIE = każdy uczeń musi mieć klasę). Liczność w obu notacjach czytasz przy <b>drugiej</b> encji.</div>
+<h3>Ten sam związek w obu notacjach</h3>
+<div class="pary">
+  <div class="para"><svg class="diagram" viewBox="0 0 440 64" width="440" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NAUCZYCIEL — prowadzi — KOŁO" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="126" y1="34" x2="187.2" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<text x="140" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<line x1="290.8" y1="31.3" x2="352" y2="31.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="290.8" y1="36.7" x2="352" y2="36.7" stroke="#0f172a" stroke-width="1.5"/>
+<text x="338" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<polygon points="239,10 290.8,34 239,58 187.2,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="239" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">prowadzi</text>
+<rect x="4" y="16" width="122" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="65" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">NAUCZYCIEL</text>
+<rect x="352" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="394" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">KOŁO</text>
+</svg></div>
+  <div class="para"><svg class="diagram" viewBox="0 0 420 60" width="420" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NAUCZYCIEL — KOŁO" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="122.5" y1="30" x2="332" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="131.5" y1="38" x2="131.5" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="140.5" y1="38" x2="140.5" y2="22" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="21" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="317" y1="30" x2="332" y2="39" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="306" cy="30" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<text x="227.2" y="21" font-size="12" font-style="italic" fill="#334155" text-anchor="middle">prowadzi</text>
+<rect x="4" y="14" width="118.5" height="32" rx="4" fill="#1e3a8a"/>
+<text x="63.2" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">NAUCZYCIEL</text>
+<rect x="332" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="374" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KOŁO</text>
+</svg></div>
+</div>
+<p class="opis" style="margin-top:6px">Każde koło <b>musi</b> mieć <b>dokładnie jednego</b> opiekuna. Nauczyciel <b>może</b> prowadzić <b>wiele</b> kół albo żadne.</p>
+
+<!-- =============================================================== 6 -->
+<h2 class="przelam"><span class="nr">6</span> phpMyAdmin — Projektant: rysunek gotowych tabel</h2>
+<p class="wstep">Otwierasz go tak: <b>phpMyAdmin</b> → baza <code>szkola</code> → zakładka <b>Więcej</b> → <b>Projektant</b> (ang. <i>Designer</i>). Widzisz tabele, kolumny z typami i linie między kluczami.</p>
+<div class="rysunek"><svg class="diagram" viewBox="0 0 1260.4 461" width="1260.4" height="461" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Baza szkola w widoku Projektant (Designer) w phpMyAdmin" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<rect x="0" y="0" width="1260.4" height="461" fill="#f8fafc"/>
+<g transform="translate(26,26)">
+<path d="M330,138.5 C290,138.5 237.2,54.5 197.2,54.5" fill="none" stroke="#6b6bd6" stroke-width="2"/>
+<path d="M211,327.5 C284.9,327.5 271,54.5 197.2,54.5" fill="none" stroke="#3fae49" stroke-width="2"/>
+<path d="M650,213.5 C610,213.5 597.9,54.5 557.9,54.5" fill="none" stroke="#d64fd6" stroke-width="2"/>
+<path d="M330,355.5 C290,355.5 251,264.5 211,264.5" fill="none" stroke="#d6b33f" stroke-width="2"/>
+<path d="M533.7,334.5 C573.7,334.5 610,129.5 650,129.5" fill="none" stroke="#3fb3d6" stroke-width="2"/>
+<path d="M960,285.5 C920,285.5 866.5,129.5 826.5,129.5" fill="none" stroke="#d6683f" stroke-width="2"/>
+<path d="M1148.4,306.5 C1217.9,306.5 1208.4,54.5 1138.8,54.5" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<rect x="20" y="20" width="177.2" height="110" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="20" y="20" width="177.2" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="24" y="24" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="32" y="36.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="118.6" y="36.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">nauczyciele</tspan></text>
+<rect x="20.5" y="44" width="176.2" height="21" fill="#fff"/>
+<text x="27" y="59" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="44" y="59" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="20.5" y="65" width="176.2" height="21" fill="#fde8e8"/>
+<text x="27" y="80" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="44" y="80" font-size="12.5" fill="#111">imie : varchar(20)</text>
+<rect x="20.5" y="86" width="176.2" height="21" fill="#fde8e8"/>
+<text x="27" y="101" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="44" y="101" font-size="12.5" fill="#111">nazwisko : varchar(30)</text>
+<rect x="20.5" y="107" width="176.2" height="21" fill="#fde8e8"/>
+<text x="27" y="122" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="44" y="122" font-size="12.5" fill="#111">email : varchar(50)</text>
+<rect x="20" y="230" width="191" height="110" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="20" y="230" width="191" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="24" y="234" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="32" y="246.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="125.5" y="246.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">kola</tspan></text>
+<rect x="20.5" y="254" width="190" height="21" fill="#fff"/>
+<text x="27" y="269" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="44" y="269" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="20.5" y="275" width="190" height="21" fill="#fde8e8"/>
+<text x="27" y="290" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="44" y="290" font-size="12.5" fill="#111">nazwa : varchar(40)</text>
+<rect x="20.5" y="296" width="190" height="21" fill="#fde8e8"/>
+<text x="27" y="311" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="44" y="311" font-size="12.5" fill="#111">dzien : enum(&#x27;pon&#x27;,&#x27;wt&#x27;,…)</text>
+<rect x="20.5" y="317" width="190" height="21" fill="#f1f1f1"/>
+<text x="27" y="332" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="44" y="332" font-size="12.5" fill="#111">id_opiekuna : int(11)</text>
+<rect x="330" y="20" width="227.9" height="131" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="330" y="20" width="227.9" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="334" y="24" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="342" y="36.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="453.9" y="36.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">klasy</tspan></text>
+<rect x="330.5" y="44" width="226.9" height="21" fill="#fff"/>
+<text x="337" y="59" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="354" y="59" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="330.5" y="65" width="226.9" height="21" fill="#fde8e8"/>
+<text x="337" y="80" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="354" y="80" font-size="12.5" fill="#111">nazwa : char(4)</text>
+<rect x="330.5" y="86" width="226.9" height="21" fill="#fde8e8"/>
+<text x="337" y="101" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="354" y="101" font-size="12.5" fill="#111">profil : enum(&#x27;informatyczny&#x27;,…)</text>
+<rect x="330.5" y="107" width="226.9" height="21" fill="#f1f1f1"/>
+<text x="337" y="122" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="354" y="122" font-size="12.5" fill="#111">sala : smallint(6)</text>
+<rect x="330.5" y="128" width="226.9" height="21" fill="#fff"/>
+<text x="337" y="143" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="354" y="143" font-size="12.5" fill="#111">id_wychowawcy : int(11)</text>
+<rect x="330" y="300" width="203.7" height="89" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="330" y="300" width="203.7" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="334" y="304" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="342" y="316.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="441.9" y="316.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">uczniowie_kola</tspan></text>
+<rect x="330.5" y="324" width="202.7" height="21" fill="#fff"/>
+<text x="337" y="339" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="354" y="339" font-size="12.5" fill="#111">id_ucznia : int(11)</text>
+<rect x="330.5" y="345" width="202.7" height="21" fill="#f1f1f1"/>
+<text x="337" y="360" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="354" y="360" font-size="12.5" fill="#111">id_kola : int(11)</text>
+<rect x="330.5" y="366" width="202.7" height="21" fill="#fff"/>
+<text x="337" y="381" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="354" y="381" font-size="12.5" fill="#111">data_zapisu : date</text>
+<rect x="650" y="95" width="176.4" height="194" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="650" y="95" width="176.4" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="654" y="99" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="662" y="111.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="748.2" y="111.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">uczniowie</tspan></text>
+<rect x="650.5" y="119" width="175.4" height="21" fill="#fff"/>
+<text x="657" y="134" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="674" y="134" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="650.5" y="140" width="175.4" height="21" fill="#fde8e8"/>
+<text x="657" y="155" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="674" y="155" font-size="12.5" fill="#111">pesel : char(11)</text>
+<rect x="650.5" y="161" width="175.4" height="21" fill="#fde8e8"/>
+<text x="657" y="176" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="674" y="176" font-size="12.5" fill="#111">imie : varchar(20)</text>
+<rect x="650.5" y="182" width="175.4" height="21" fill="#fde8e8"/>
+<text x="657" y="197" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="674" y="197" font-size="12.5" fill="#111">nazwisko : varchar(30)</text>
+<rect x="650.5" y="203" width="175.4" height="21" fill="#fff"/>
+<text x="657" y="218" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="674" y="218" font-size="12.5" fill="#111">id_klasy : int(11)</text>
+<rect x="650.5" y="224" width="175.4" height="21" fill="#f1f1f1"/>
+<text x="657" y="239" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="674" y="239" font-size="12.5" fill="#111">data_urodzenia : date</text>
+<rect x="650.5" y="245" width="175.4" height="21" fill="#fde8e8"/>
+<text x="657" y="260" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="674" y="260" font-size="12.5" fill="#111">email : varchar(50)</text>
+<rect x="650.5" y="266" width="175.4" height="21" fill="#f1f1f1"/>
+<text x="657" y="281" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="674" y="281" font-size="12.5" fill="#111">srednia : decimal(3,2)</text>
+<rect x="960" y="230" width="188.4" height="152" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="960" y="230" width="188.4" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="964" y="234" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="972" y="246.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="1064.2" y="246.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">oceny</tspan></text>
+<rect x="960.5" y="254" width="187.4" height="21" fill="#fff"/>
+<text x="967" y="269" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="984" y="269" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="960.5" y="275" width="187.4" height="21" fill="#f1f1f1"/>
+<text x="967" y="290" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="984" y="290" font-size="12.5" fill="#111">id_ucznia : int(11)</text>
+<rect x="960.5" y="296" width="187.4" height="21" fill="#fff"/>
+<text x="967" y="311" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="984" y="311" font-size="12.5" fill="#111">id_przedmiotu : int(11)</text>
+<rect x="960.5" y="317" width="187.4" height="21" fill="#f1f1f1"/>
+<text x="967" y="332" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="984" y="332" font-size="12.5" fill="#111">ocena : decimal(2,1)</text>
+<rect x="960.5" y="338" width="187.4" height="21" fill="#fff"/>
+<text x="967" y="353" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="984" y="353" font-size="12.5" fill="#111">waga : tinyint(4)</text>
+<rect x="960.5" y="359" width="187.4" height="21" fill="#f1f1f1"/>
+<text x="967" y="374" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="984" y="374" font-size="12.5" fill="#111">data_wystawienia : date</text>
+<rect x="960" y="20" width="178.8" height="110" fill="#fff" stroke="#9ca3af" stroke-width="1"/>
+<rect x="960" y="20" width="178.8" height="24" fill="#cfe3f7" stroke="#9ca3af" stroke-width="1"/>
+<rect x="964" y="24" width="16" height="16" rx="2" fill="#1d4ed8"/><text x="972" y="36.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">v</text>
+<text x="1059.4" y="36.5" font-size="13" text-anchor="middle"><tspan fill="#94a3b8">szkola </tspan><tspan font-weight="700" fill="#111">przedmioty</tspan></text>
+<rect x="960.5" y="44" width="177.8" height="21" fill="#fff"/>
+<text x="967" y="59" font-size="12"><tspan fill="#b8860b" font-weight="700">🔑</tspan></text>
+<text x="984" y="59" font-size="12.5" fill="#111">id : int(11)</text>
+<rect x="960.5" y="65" width="177.8" height="21" fill="#fde8e8"/>
+<text x="967" y="80" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="984" y="80" font-size="12.5" fill="#111">nazwa : varchar(40)</text>
+<rect x="960.5" y="86" width="177.8" height="21" fill="#fff"/>
+<text x="967" y="101" font-size="12"><tspan fill="#2563eb" font-weight="700">#</tspan></text>
+<text x="984" y="101" font-size="12.5" fill="#111">godziny_tyg : tinyint(4)</text>
+<rect x="960.5" y="107" width="177.8" height="21" fill="#fde8e8"/>
+<text x="967" y="122" font-size="12"><tspan fill="#64748b">▤</tspan></text>
+<text x="984" y="122" font-size="12.5" fill="#111">rozszerzony : char(1)</text>
+<circle cx="327" cy="138.5" r="4" fill="#6b6bd6"/>
+<rect x="196.7" y="51" width="7" height="7" fill="#6b6bd6"/>
+<circle cx="214" cy="327.5" r="4" fill="#3fae49"/>
+<rect x="196.7" y="51" width="7" height="7" fill="#3fae49"/>
+<circle cx="647" cy="213.5" r="4" fill="#d64fd6"/>
+<rect x="557.4" y="51" width="7" height="7" fill="#d64fd6"/>
+<circle cx="327" cy="355.5" r="4" fill="#d6b33f"/>
+<rect x="210.5" y="261" width="7" height="7" fill="#d6b33f"/>
+<circle cx="536.7" cy="334.5" r="4" fill="#3fb3d6"/>
+<rect x="643.5" y="126" width="7" height="7" fill="#3fb3d6"/>
+<circle cx="957" cy="285.5" r="4" fill="#d6683f"/>
+<rect x="826" y="126" width="7" height="7" fill="#d6683f"/>
+<circle cx="1151.4" cy="306.5" r="4" fill="#8a8a8a"/>
+<rect x="1138.3" y="51" width="7" height="7" fill="#8a8a8a"/>
+</g></svg>
+  <div class="podpis">Baza <code>szkola</code> tak, jak pokazuje ją Projektant (kluczyk = klucz główny, linia = klucz obcy)</div></div>
+<h3>Co da się wydedukować</h3>
+<table class="t">
+  <thead><tr><th>Widzę na rysunku / w strukturze</th><th>Wniosek</th><th>Przykład</th></tr></thead>
+  <tbody>
+    <tr><th>linia łączy <code>id_…</code> z kluczem (kluczykiem) innej tabeli</th><td>to klucz obcy — tabela z kluczem obcym jest po stronie <b>„wiele”</b> (1:N)</td><td><code>uczniowie.id_klasy → klasy.id</code>: klasa ma wielu uczniów</td></tr>
+    <tr><th>klucz obcy ma <code>UNIQUE</code> (Struktura → Indeksy)</th><td>związek <b>1:1</b> — wartość nie może się powtórzyć</td><td><code>klasy.id_wychowawcy</code>: nauczyciel wychowawcą najwyżej jednej klasy</td></tr>
+    <tr><th>tabela z dwoma kluczami obcymi, które razem są kluczem głównym (dwa kluczyki)</th><td><b>tabela łącząca</b> → związek <b>N:M</b>; jej pozostałe kolumny to atrybuty związku</td><td><code>uczniowie_kola</code> + <code>data_zapisu</code></td></tr>
+    <tr><th>klucz obcy <code>NOT NULL</code> (Struktura, kolumna „Null: Nie”)</th><td>wiersz <b>musi</b> mieć rodzica</td><td>każdy uczeń musi mieć klasę</td></tr>
+    <tr><th>klucz obcy <code>NULL</code></th><td>wiersz <b>może</b> nie mieć rodzica</td><td>(w bazie <code>szkola</code> nie ma takiego klucza)</td></tr>
+  </tbody>
+</table>
+<div class="uwaga"><b>Czego NIE wyczytasz z tabel:</b> czy „rodzic” musi mieć dzieci — np. czy klasa <b>musi</b> mieć uczniów, a koło — zapisanych. Tabele tego nie pilnują. Dane mogą podpowiedzieć (zapytanie z <code>LEFT JOIN … IS NULL</code> pokaże np. koło szachowe bez uczniów), ale <b>dane pokazują stan na dziś, a nie regułę</b>. Regułę zna klient — i zapisuje się ją na diagramie ER.</div>
+<div class="info"><b>Na egzaminie INF.03</b> baza jest pokazana właśnie jako rysunek tabel: z phpMyAdmin (jak wyżej) albo z programu DBDesigner — tam związek to romb w połowie czarny, czarna połowa jest po stronie klucza obcego (strona „wiele”), a klucz obcy ma dopisek <code>(FK)</code>. Rodzaj związku bywa też napisany w poleceniu, np. „tabele połączone relacją 1..n”.</div>
+
+<!-- =============================================================== 7 -->
+<h2 class="przelam"><span class="nr">7</span> Od opisu klienta do diagramu</h2>
+<ol class="kroki">
+  <li><b>Rzeczowniki → encje.</b> Czy to coś ma własne cechy, które klient chce zapisać? Czy takich rzeczy może być wiele? (uczeń, klasa, koło — tak; „imię” — nie, to cecha ucznia).</li>
+  <li><b>Cechy → atrybuty.</b> Każdej encji daj klucz (<code>id</code>) i atrybuty z opisu.</li>
+  <li><b>Czasowniki → związki.</b> „Uczeń <i>należy do</i> klasy”, „nauczyciel <i>prowadzi</i> koło”. W Chenie czasownik trafia do rombu, w Martinie — nad linię.</li>
+  <li><b>„Z iloma najwyżej?” — w obie strony.</b> Wynik: 1:1, 1:N albo N:M.</li>
+  <li><b>„Czy zawsze co najmniej jeden?” — w obie strony.</b> Wynik: musi / może na każdym końcu.</li>
+  <li><b>Czy jakaś informacja opisuje parę?</b> (data zapisu, liczba sztuk, godziny pracy) → atrybut związku: elipsa przy rombie (Chen) albo encja asocjacyjna (Martin).</li>
+  <li><b>Sprawdź zdaniami.</b> Przeczytaj każdy związek w obie strony („Każdy … musi/może …”) i porównaj z opisem klienta.</li>
+</ol>
+<h3>Najczęstsze błędy</h3>
+<ul class="bledy">
+  <li><b>Odwrócona stopka</b> — stopka ma być przy tej encji, której jest <b>wiele</b> (przy UCZNIU, nie przy KLASIE).</li>
+  <li><b>Kółko / kreska nie po tej stronie</b> — w Martinie „czy każdy uczeń musi mieć klasę” rysujesz przy KLASIE.</li>
+  <li><b>Atrybut pary wpisany do jednej encji</b> — <code>data_zapisu</code> nie należy ani do UCZNIA, ani do KOŁA.</li>
+  <li><b>Klucz obcy na diagramie Chena</b> (np. atrybut <code>id_klasy</code> przy UCZNIU) — niepotrzebny, związek pokazuje romb.</li>
+  <li><b>Tabela łącząca jako zwykła encja w Chenie</b> — w Chenie N:M to romb (z elipsami atrybutów).</li>
+  <li><b>Związek bez liczności</b> albo opisany tylko w jedną stronę.</li>
+</ul>
+
+</div>
+</body>
+</html>

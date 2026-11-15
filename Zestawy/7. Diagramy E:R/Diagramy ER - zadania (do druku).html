@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Karta pracy — diagramy ER</title>
+<style>
+  /* Drukuj: A4 pionowo, dwustronnie. Wersja do druku pliku „Lista zadan - uczniowie.md”. */
+  @page{size:A4;margin:11mm 12mm}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:10pt;line-height:1.35;color:#000;margin:0;background:#e5e7eb}
+  .strona{background:#fff;width:210mm;margin:10mm auto;padding:11mm 12mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .naglowek{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:4px}
+  .naglowek .lekcja{font-size:8.5pt;text-transform:uppercase;letter-spacing:.08em}
+  .naglowek h1{font-size:15pt;margin:0}
+  .naglowek .nr{font-size:20pt;font-weight:800;border:2.5px solid #000;border-radius:8px;padding:0 10px;line-height:1.3}
+  .dane-ucznia{display:flex;gap:14px;margin:8px 0 3px;font-size:10pt}
+  .dane-ucznia span{flex:1;border-bottom:1px dotted #000;padding-bottom:2px}
+  .dane-ucznia span.krotki{flex:0 0 28mm}
+  .info{font-size:8.5pt;margin:3px 0 4px;color:#222}
+  .czesc{font-size:10.5pt;font-weight:700;background:#000;color:#fff;padding:2px 7px;margin:12px 0 0;break-after:avoid}
+  .zad{margin:9px 0 0;break-inside:avoid}
+  .zad.dlugie{break-inside:auto}
+  .zad>h2{font-size:10.5pt;margin:0 0 3px;padding-bottom:2px;border-bottom:1px solid #999;display:flex;gap:6px;align-items:center;break-after:avoid}
+  .zad>h2 .tryb{font-weight:400;font-size:8.5pt;margin-left:auto;white-space:nowrap}
+  .spr{flex:0 0 5mm;height:5mm;border:1.5px solid #000;border-radius:1mm}
+  p{margin:3px 0}
+  .linie{margin:0 0 2px}
+  .linie i{display:block;height:7mm;border-bottom:1px solid #888}
+  .pole{display:flex;gap:5px;align-items:flex-end;margin:6px 0 2px;flex-wrap:nowrap}
+  .pole .l{flex:1;border-bottom:1px solid #888;height:5.5mm;min-width:12mm}
+  .pole .l.k{flex:0 0 22mm}
+  table{border-collapse:collapse;font-size:9pt}
+  th,td{border:1px solid #000;padding:2px 5px;text-align:left;vertical-align:top}
+  th{background:#e8e8e8}
+  table.pelna{width:100%}
+  table.wypelnij td{height:8mm;vertical-align:middle}
+  table.wysokie td{height:11mm}
+  .rys.w90 svg{width:90%;margin:0 auto}
+  code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:8.8pt}
+  .nowa-strona{break-before:page}
+  .male{font-size:8.5pt;color:#333}
+  .rys{border:1px solid #999;border-radius:4px;padding:3px;margin:4px 0;text-align:center}
+  .rys svg{width:100%;height:auto;display:block}
+  .rys.w80 svg{width:80%;margin:0 auto}
+  .rys.w70 svg{width:70%;margin:0 auto}
+  .opis{border-left:3px solid #000;padding:2px 8px;margin:4px 0;font-size:9.3pt;background:#f5f5f5}
+  .zdania td{height:7.5mm;vertical-align:middle}
+  .zdania td.puste{width:22mm}
+  .pary{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-items:center}
+  .pary svg{width:100%;height:auto}
+  .pary .zd{grid-column:1 / -1;font-size:9.3pt;margin-top:5px}
+  .symbole td{vertical-align:middle;height:11mm}
+  .symbole td.s{width:40mm;text-align:center}
+  .symbole td.s svg{width:36mm;height:auto}
+  .szybsi{border:1.5px dashed #000;border-radius:6px;padding:2px 8px 6px;margin-top:12px}
+  .szybsi>.tyt{font-weight:700;font-size:10.5pt;margin-top:3px}
+  .kartka{font-size:8.5pt;font-style:italic;color:#333}
+  @media print{
+    body{background:#fff}
+    .strona{margin:0;padding:0;box-shadow:none;width:auto}
+  }
+</style>
+</head>
+<body>
+<div class="strona">
+  <div class="naglowek">
+    <div>
+      <div class="lekcja">Karta pracy</div>
+      <h1>Diagramy ER — Chen, Martin i Projektant</h1>
+    </div>
+  </div>
+  <div class="dane-ucznia"><span>Imię i nazwisko:</span><span class="krotki">Klasa:</span><span class="krotki">Data:</span></div>
+  <div class="info">Ściąga: <b>Sciaga - diagramy ER.html</b>. Rysunki w zadaniach 7–10 robisz na <b>osobnej kartce A4</b> (podpisz ją i dołącz do karty).<br>💻 = sprawdzasz w phpMyAdmin · ✏️ = tylko kartka · ☐ = tu nauczyciel odhacza sprawdzone zadanie</div>
+
+  <div class="czesc">Część I — Czytamy diagramy</div>
+
+  <div class="zad">
+    <h2><span>Zadanie 1.</span><span>Baza <code>szkola</code> w notacji Chena</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+    <div class="rys"><svg class="diagram" viewBox="0 0 1181.4 472.3" width="1181.4" height="472.3" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ER szkola w notacji Chena" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(12.9,-21.2)">
+<line x1="32.1" y1="65.2" x2="80.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="76.4" y1="60.8" x2="102.3" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="133.1" y1="62.1" x2="125.5" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="193.3" y1="68.2" x2="155.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="482" y1="65.8" x2="524.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="530.9" y1="61.7" x2="548" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="581.8" y1="61.8" x2="569" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="628.8" y1="67.9" x2="592.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="877.5" y1="63.7" x2="947" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="932.8" y1="60.3" x2="973" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1002.6" y1="62.2" x2="1001.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1082.6" y1="69.7" x2="1041" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="66.8" y1="442.5" x2="94.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="111.8" y1="452.5" x2="116.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="162.2" y1="440" x2="141.1" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="472.5" y1="444.7" x2="520.9" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="519.6" y1="448.8" x2="543.5" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="565.8" y1="447.9" x2="562.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="620.3" y1="440" x2="590.2" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="880.9" y1="446.1" x2="948.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="933.7" y1="449.9" x2="973.4" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="985.7" y1="448" x2="994.1" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1063" y1="439.1" x2="1032.2" y2="420" stroke="#64748b" stroke-width="1.3"/>
+<line x1="187.6" y1="110" x2="255.6" y2="110" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="504" y1="112.7" x2="424.4" y2="112.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="504" y1="107.3" x2="424.4" y2="107.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="562.7" y1="130" x2="562.7" y2="230" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="557.3" y1="130" x2="557.3" y2="230" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="557.3" y1="380" x2="557.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="562.7" y1="380" x2="562.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="120" y1="130" x2="120" y2="230" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="117.3" y1="380" x2="117.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="122.7" y1="380" x2="122.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="504" y1="400" x2="403.7" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="176" y1="400" x2="276.3" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="340" y1="355.5" x2="340" y2="375" stroke="#64748b" stroke-width="1.3"/>
+<line x1="616" y1="400" x2="723.1" y2="400" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="944" y1="402.7" x2="836.9" y2="402.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="944" y1="397.3" x2="836.9" y2="397.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="1000" y1="130" x2="1000" y2="230" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="997.3" y1="380" x2="997.3" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="1002.7" y1="380" x2="1002.7" y2="280" stroke="#0f172a" stroke-width="1.5"/>
+<ellipse cx="17.9" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="65.7" cy="48.7" rx="24" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="136.7" cy="48.7" rx="40" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="211.3" cy="58" rx="27.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="468.3" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="523.1" cy="48.7" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="587.7" cy="48.7" rx="26.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="645" cy="58" rx="23.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="862.3" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="917.1" cy="48.7" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1003.4" cy="48.7" rx="48.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1106.6" cy="58" rx="48" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="54.8" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="109.6" cy="466" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="174.8" cy="452" rx="27.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="458.3" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="509.3" cy="461.3" rx="27.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="567.5" cy="461.3" rx="24" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="638.5" cy="452" rx="40" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="865.7" cy="452" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="918.4" cy="461.3" rx="28.9" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="981.8" cy="461.3" rx="27.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1083.6" cy="452" rx="67.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="340,85 424.4,110 340,135 255.6,110" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="560,230 615.3,255 560,280 504.7,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="120,230 173.8,255 120,280 66.2,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="340,375 403.7,400 340,425 276.3,400" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<ellipse cx="340" cy="342" rx="48.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="780,375 836.9,400 780,425 723.1,400" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="1000,230 1049.5,255 1000,280 950.5,255" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<rect x="52.4" y="90" width="135.2" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="504" y="90" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="936.3" y="90" width="127.4" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="64" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="504" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="944" y="380" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="17.9" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="12.1" y1="64.5" x2="23.7" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="65.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">imie</text>
+<text x="136.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwisko</text>
+<text x="211.3" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">email</text>
+<text x="468.3" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="462.5" y1="64.5" x2="474.1" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="523.1" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="587.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">profil</text>
+<text x="645" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">sala</text>
+<text x="862.3" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="856.5" y1="64.5" x2="868.1" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="917.1" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="1003.4" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">godziny_tyg</text>
+<text x="1106.6" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">rozszerzony</text>
+<text x="54.8" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="49" y1="458.5" x2="60.6" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="109.6" y="470.3" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="174.8" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">dzien</text>
+<text x="458.3" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="452.5" y1="458.5" x2="464.1" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="509.3" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">pesel</text>
+<text x="567.5" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">imie</text>
+<text x="638.5" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwisko</text>
+<text x="865.7" y="456.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="859.9" y1="458.5" x2="871.6" y2="458.5" stroke="#0f172a" stroke-width="1"/>
+<text x="918.4" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">ocena</text>
+<text x="981.8" y="465.6" font-size="12.5" text-anchor="middle" fill="#0f172a">waga</text>
+<text x="1083.6" y="456.3" font-size="12.5" text-anchor="middle" fill="#0f172a">data_wystawienia</text>
+<text x="204.6" y="127.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="487" y="103.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="340" y="114.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">jest wychowawcą</text>
+<text x="548" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="572" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="560" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">należy do</text>
+<text x="108" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="132" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="120" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">prowadzi</text>
+<text x="487" y="393.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">M</text>
+<text x="193" y="417.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="340" y="404.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">zapisuje się</text>
+<text x="340" y="346.3" font-size="12.5" text-anchor="middle" fill="#0f172a">data_zapisu</text>
+<text x="633" y="417.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="927" y="393.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="780" y="404.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">otrzymuje</text>
+<text x="988" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="1012" y="368.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="1000" y="259.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">dotyczy</text>
+<text x="120" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">NAUCZYCIEL</text>
+<text x="560" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">KLASA</text>
+<text x="1000" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">PRZEDMIOT</text>
+<text x="120" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">KOŁO</text>
+<text x="560" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">UCZEŃ</text>
+<text x="1000" y="405.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">OCENA</text>
+</g></svg></div>
+    <p>Uzupełnij zdania na podstawie diagramu: wpisz <b>musi / może</b> oraz <b>jednej / wielu</b> (albo <b>jednego / wielu</b>).</p>
+    <table class="pelna zdania">
+      <tr><td>a) Każdy uczeń</td><td class="puste"></td><td>należeć do</td><td class="puste"></td><td>klas(y).</td></tr>
+      <tr><td>b) Każda klasa</td><td class="puste"></td><td>mieć</td><td class="puste"></td><td>uczniów (ucznia).</td></tr>
+      <tr><td>c) Każdy nauczyciel</td><td class="puste"></td><td>być wychowawcą</td><td class="puste"></td><td>klas(y).</td></tr>
+      <tr><td>d) Każda klasa</td><td class="puste"></td><td>mieć</td><td class="puste"></td><td>wychowawcę (wychowawców).</td></tr>
+      <tr><td>e) Każde koło</td><td class="puste"></td><td>mieć</td><td class="puste"></td><td>opiekuna (opiekunów).</td></tr>
+      <tr><td>f) Każda ocena</td><td class="puste"></td><td>dotyczyć</td><td class="puste"></td><td>przedmiotu (przedmiotów).</td></tr>
+      <tr><td>g) Każdy przedmiot</td><td class="puste"></td><td>mieć</td><td class="puste"></td><td>ocen(y).</td></tr>
+    </table>
+    <p style="margin-top:5px">h) Gdzie na diagramie jest <code>data_zapisu</code>? Dlaczego nie przy UCZNIU ani przy KOLE?</p>
+    <div class="linie"><i></i><i></i></div>
+  </div>
+
+  <div class="zad">
+    <h2><span>Zadanie 2.</span><span>Symbole kurzej stopki</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+    <p>Co oznacza każdy koniec linii przy encji B? Wpisz słownie (np. „dokładnie jeden”) i zapisem <code>min..max</code>.</p>
+    <table class="pelna symbole">
+      <tr><th>Koniec linii</th><th>Słownie</th><th style="width:22mm">Zapis</th><th>Przykład z bazy <code>szkola</code> (A → B)</th></tr>
+      <tr><td class="s"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (0, &#x27;N&#x27;)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="26" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="90" cy="17" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><td></td><td></td><td></td></tr>
+      <tr><td class="s"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (1, 1)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="107" y1="9" x2="107" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="98" y1="9" x2="98" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><td></td><td></td><td></td></tr>
+      <tr><td class="s"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (1, &#x27;N&#x27;)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="8" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="101" y1="17" x2="116" y2="26" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="94" y1="9" x2="94" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><td></td><td></td><td></td></tr>
+      <tr><td class="s"><svg class="diagram" viewBox="0 0 150 34" width="150" height="34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symbol kurzej stopki (0, 1)" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="6" y1="17" x2="116" y2="17" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="107" y1="9" x2="107" y2="25" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="94" cy="17" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="116" y="4" width="28" height="26" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="130" y="22" font-size="11" font-weight="700" text-anchor="middle" fill="#1e3a8a">B</text>
+</svg></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="zad nowa-strona">
+    <h2><span>Zadanie 3.</span><span>Baza <code>szkola</code> w notacji Martina</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+    <div class="rys w90"><svg class="diagram" viewBox="0 0 1064.5 507.5" width="1064.5" height="507.5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ER szkola w notacji Martina" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(-39.9,-34)">
+<line x1="194.1" y1="110" x2="506" y2="110" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="203.1" y1="118" x2="203.1" y2="102" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="212.1" y1="118" x2="212.1" y2="102" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="497" y1="102" x2="497" y2="118" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="484" cy="110" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="160" x2="560" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="552" y1="169" x2="568" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="552" y1="178" x2="568" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="349.5" x2="569" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="560" y1="349.5" x2="551" y2="364.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="568" y1="342.5" x2="552" y2="342.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="160" x2="130" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="122" y1="169" x2="138" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="122" y1="178" x2="138" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="383.5" x2="139" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="130" y1="383.5" x2="121" y2="398.5" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="130" cy="372.5" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="491.2" y1="440" x2="396.8" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="482.2" y1="432" x2="482.2" y2="448" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="473.2" y1="432" x2="473.2" y2="448" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="411.8" y1="440" x2="396.8" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="411.8" y1="440" x2="396.8" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="422.8" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="184" y1="440" x2="278.4" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="193" y1="448" x2="193" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="202" y1="448" x2="202" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="263.4" y1="440" x2="278.4" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="263.4" y1="440" x2="278.4" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="252.4" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="628.8" y1="440" x2="921.6" y2="440" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="637.8" y1="448" x2="637.8" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="646.8" y1="448" x2="646.8" y2="432" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="906.6" y1="440" x2="921.6" y2="431" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="906.6" y1="440" x2="921.6" y2="449" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="895.6" cy="440" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="160" x2="1000" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="992" y1="169" x2="1008" y2="169" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="992" y1="178" x2="1008" y2="178" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="375" x2="1009" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="1000" y1="375" x2="991" y2="390" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="1000" cy="364" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="65.9" y="60" width="128.2" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M65.9,85 V64 a4,4 0 0 1 4,-4 H190.1 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="506" y="60" width="108" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M506,85 V64 a4,4 0 0 1 4,-4 H610 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="939.7" y="60" width="120.6" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M939.7,85 V64 a4,4 0 0 1 4,-4 H1056.3 a4,4 0 0 1 4,4 V85 Z" fill="#1e3a8a"/>
+<rect x="76" y="398.5" width="108" height="83" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M76,423.5 V402.5 a4,4 0 0 1 4,-4 H180 a4,4 0 0 1 4,4 V423.5 Z" fill="#1e3a8a"/>
+<rect x="491.2" y="364.5" width="137.5" height="151" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M491.2,389.5 V368.5 a4,4 0 0 1 4,-4 H624.8 a4,4 0 0 1 4,4 V389.5 Z" fill="#1e3a8a"/>
+<rect x="921.6" y="390" width="156.9" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M921.6,415 V394 a4,4 0 0 1 4,-4 H1074.4 a4,4 0 0 1 4,4 V415 Z" fill="#1e3a8a"/>
+<rect x="278.4" y="415.5" width="118.5" height="49" rx="4" fill="#fff" stroke="#6d28d9" stroke-width="2"/>
+<path d="M278.4,440.5 V419.5 a4,4 0 0 1 4,-4 H392.8 a4,4 0 0 1 4,4 V440.5 Z" fill="#6d28d9"/>
+<text x="350" y="100" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">jest wychowawcą</text>
+<text x="569" y="266.2" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">należy do</text>
+<text x="139" y="283.2" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">prowadzi</text>
+<text x="775.2" y="430" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">otrzymuje</text>
+<text x="1009" y="279" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">dotyczy</text>
+<text x="130" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">NAUCZYCIEL</text>
+<text x="73.9" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="97.9" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="97.9" y="118.5" font-size="12.5" fill="#0f172a">imie</text>
+<text x="97.9" y="135.5" font-size="12.5" fill="#0f172a">nazwisko</text>
+<text x="97.9" y="152.5" font-size="12.5" fill="#0f172a">email</text>
+<text x="560" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KLASA</text>
+<text x="514" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="538" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="538" y="118.5" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="538" y="135.5" font-size="12.5" fill="#0f172a">profil</text>
+<text x="538" y="152.5" font-size="12.5" fill="#0f172a">sala</text>
+<text x="1000" y="77.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">PRZEDMIOT</text>
+<text x="947.7" y="101.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="971.7" y="101.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="971.7" y="118.5" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="971.7" y="135.5" font-size="12.5" fill="#0f172a">godziny_tyg</text>
+<text x="971.7" y="152.5" font-size="12.5" fill="#0f172a">rozszerzony</text>
+<text x="130" y="416" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">KOŁO</text>
+<text x="84" y="440" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="108" y="440" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="108" y="457" font-size="12.5" fill="#0f172a">nazwa</text>
+<text x="108" y="474" font-size="12.5" fill="#0f172a">dzien</text>
+<text x="560" y="382" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">UCZEŃ</text>
+<text x="499.2" y="406" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="523.2" y="406" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="523.2" y="423" font-size="12.5" fill="#0f172a">pesel</text>
+<text x="523.2" y="440" font-size="12.5" fill="#0f172a">imie</text>
+<text x="523.2" y="457" font-size="12.5" fill="#0f172a">nazwisko</text>
+<text x="523.2" y="474" font-size="12.5" fill="#0f172a">data_urodzenia</text>
+<text x="523.2" y="491" font-size="12.5" fill="#0f172a">email</text>
+<text x="523.2" y="508" font-size="12.5" fill="#0f172a">srednia</text>
+<text x="1000" y="407.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">OCENA</text>
+<text x="929.6" y="431.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="953.6" y="431.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="953.6" y="448.5" font-size="12.5" fill="#0f172a">ocena</text>
+<text x="953.6" y="465.5" font-size="12.5" fill="#0f172a">waga</text>
+<text x="953.6" y="482.5" font-size="12.5" fill="#0f172a">data_wystawienia</text>
+<text x="337.6" y="433" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">ZAPIS</text>
+<text x="310.4" y="457" font-size="12.5" fill="#0f172a">data_zapisu</text>
+</g></svg></div>
+    <p>Przeczytaj każdy związek <b>w obie strony</b> — pełnymi zdaniami „Każdy … musi/może … jednego/wielu …”.</p>
+    <table class="pelna wypelnij wysokie">
+      <tr><th style="width:22%">Związek</th><th>Zdanie od strony pierwszej encji</th><th>Zdanie od strony drugiej encji</th></tr>
+      <tr><td>UCZEŃ — OCENA</td><td></td><td></td></tr>
+      <tr><td>NAUCZYCIEL — KOŁO</td><td></td><td></td></tr>
+      <tr><td>UCZEŃ — ZAPIS</td><td></td><td></td></tr>
+      <tr><td>KOŁO — ZAPIS</td><td></td><td></td></tr>
+    </table>
+    <p style="margin-top:5px">Na diagramie Martina jest encja ZAPIS, a na diagramie Chena jej nie ma. Dlaczego?</p>
+    <div class="linie"><i></i><i></i></div>
+  </div>
+
+  <div class="zad">
+    <h2><span>Zadanie 4.</span><span>Ze zdań do symboli</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+    <p>Dorysuj na liniach: w Chenie — liczności (1 / N) i podwójną linię tam, gdzie „musi”; w Martinie — oba znaki na każdym końcu.</p>
+    <div class="pary">
+      <div class="zd"><b>a)</b> Każde wypożyczenie dotyczy dokładnie jednego czytelnika. Czytelnik może mieć wiele wypożyczeń albo żadnego.</div>
+      <div><svg class="diagram" viewBox="0 0 400 64" width="400" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CZYTELNIK — dokonuje — WYPOŻYCZENIE" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="115.6" y1="34" x2="129.8" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="232.5" y1="34" x2="246.7" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<polygon points="181.1,10 232.5,34 181.1,58 129.8,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="181.1" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">dokonuje</text>
+<rect x="4" y="16" width="111.6" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="59.8" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">CZYTELNIK</text>
+<rect x="246.7" y="16" width="149.3" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="321.3" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">WYPOŻYCZENIE</text>
+</svg></div><div><svg class="diagram" viewBox="0 0 400 60" width="400" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CZYTELNIK — WYPOŻYCZENIE" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="112.4" y1="30" x2="251.2" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="4" y="14" width="108.4" height="32" rx="4" fill="#1e3a8a"/>
+<text x="58.2" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">CZYTELNIK</text>
+<rect x="251.2" y="14" width="144.8" height="32" rx="4" fill="#1e3a8a"/>
+<text x="323.6" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">WYPOŻYCZENIE</text>
+</svg></div>
+      <div class="zd"><b>b)</b> Pociąg ma co najmniej jeden wagon, zwykle wiele. Wagon jest w najwyżej jednym pociągu (wagon w zajezdni nie jest w żadnym).</div>
+      <div><svg class="diagram" viewBox="0 0 400 64" width="400" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="POCIĄG — składa się z — WAGON" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="34" x2="136.5" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="263.5" y1="34" x2="312" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<polygon points="200,10 263.5,34 200,58 136.5,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="200" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">składa się z</text>
+<rect x="4" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="46" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">POCIĄG</text>
+<rect x="312" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="354" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">WAGON</text>
+</svg></div><div><svg class="diagram" viewBox="0 0 400 60" width="400" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="POCIĄG — WAGON" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="30" x2="312" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="4" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="46" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">POCIĄG</text>
+<rect x="312" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="354" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">WAGON</text>
+</svg></div>
+      <div class="zd"><b>c)</b> Osoba ma najwyżej jeden paszport (może nie mieć żadnego). Paszport należy zawsze do dokładnie jednej osoby.</div>
+      <div><svg class="diagram" viewBox="0 0 400 64" width="400" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OSOBA — posiada — PASZPORT" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="34" x2="142.1" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="236" y1="34" x2="290.2" y2="34" stroke="#0f172a" stroke-width="1.6"/>
+<polygon points="189.1,10 236,34 189.1,58 142.1,34" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<text x="189.1" y="38.5" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">posiada</text>
+<rect x="4" y="16" width="84" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="46" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">OSOBA</text>
+<rect x="290.2" y="16" width="105.8" height="36" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="343.1" y="39" font-size="14" font-weight="700" text-anchor="middle" fill="#1e3a8a">PASZPORT</text>
+</svg></div><div><svg class="diagram" viewBox="0 0 400 60" width="400" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OSOBA — PASZPORT" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<line x1="88" y1="30" x2="293.2" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="4" y="14" width="84" height="32" rx="4" fill="#1e3a8a"/>
+<text x="46" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">OSOBA</text>
+<rect x="293.2" y="14" width="102.8" height="32" rx="4" fill="#1e3a8a"/>
+<text x="344.6" y="35" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">PASZPORT</text>
+</svg></div>
+    </div>
+  </div>
+
+  <div class="zad nowa-strona">
+    <h2><span>Zadanie 5.</span><span>Projektant w phpMyAdmin</span><span class="tryb">💻</span><span class="spr"></span></h2>
+    <p>Otwórz bazę <code>szkola</code> → <b>Więcej</b> → <b>Projektant</b>. Dla każdej linii (klucza obcego) uzupełnij wiersz. <code>UNIQUE</code> i <code>NULL</code> sprawdzisz w zakładce <b>Struktura</b> tabeli z kluczem obcym.</p>
+    <table class="pelna wypelnij">
+      <tr><th>Klucz obcy (<code>tabela.kolumna</code>)</th><th>wskazuje na</th><th style="width:14mm">UNIQUE?<br>(T/N)</th><th style="width:14mm">NULL?<br>(T/N)</th><th style="width:16mm">1:1 / 1:N</th><th>Wiersz z kluczem obcym <b>musi / może</b> mieć „rodzica”?</th></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="pole"><b>a)</b> Która tabela jest tabelą łączącą (N:M)? Po czym to widać na rysunku?<span class="l"></span></div>
+    <div class="linie"><i></i></div>
+    <p style="margin-top:5px"><b>b)</b> Napisz zapytanie, które wyświetli koła <b>bez ani jednego</b> zapisanego ucznia (<code>LEFT JOIN … IS NULL</code>).</p>
+    <div class="linie"><i></i><i></i></div>
+    <div class="pole">Wynik:<span class="l"></span></div>
+    <div class="pole"><b>c)</b> Tak samo sprawdź, czy jest klasa bez uczniów. Wynik:<span class="l"></span></div>
+    <p style="margin-top:5px">Czy to <b>dowodzi</b>, że klasa musi mieć uczniów? Dlaczego?</p>
+    <div class="linie"><i></i><i></i></div>
+  </div>
+
+  <div class="czesc nowa-strona">Część II — Rysujemy diagramy</div>
+
+  <div class="zad">
+    <h2><span>Zadanie 6.</span><span>Znajdź 4 błędy</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+    <div class="opis">Kino „Kadr” wyświetla filmy. O filmie zapisujemy tytuł, reżysera i czas trwania. Film może być wyświetlany na wielu seansach — film dopiero zapowiedziany nie ma jeszcze żadnego. Seans to jeden film pokazywany w jednej sali o konkretnej dacie i godzinie, z ceną biletu. Sala ma numer i liczbę miejsc; w sali odbywa się wiele seansów (w sali w remoncie — żaden). Bilet ma rząd, miejsce i informację, czy jest ulgowy. Każdy bilet jest na dokładnie jeden seans; na seans można sprzedać wiele biletów albo żadnego.</div>
+    <div class="rys w80"><svg class="diagram" viewBox="0 0 951.1 403.5" width="951.1" height="403.5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram kina z błędami" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(-50,-44)">
+<line x1="184" y1="120" x2="462.5" y2="120" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="199" y1="120" x2="184" y2="129" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="199" y1="120" x2="184" y2="111" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="210" cy="120" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="453.5" y1="112" x2="453.5" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="444.5" y1="112" x2="444.5" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="844.9" y1="120" x2="577.5" y2="120" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="835.9" y1="112" x2="835.9" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="826.9" y1="112" x2="826.9" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="586.5" y1="128" x2="586.5" y2="112" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="595.5" y1="128" x2="595.5" y2="112" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="520" y1="170" x2="520" y2="338.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="512" y1="179" x2="528" y2="179" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="520" cy="192" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="520" y1="323.5" x2="529" y2="338.5" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="520" y1="323.5" x2="511" y2="338.5" stroke="#0f172a" stroke-width="1.8"/>
+<circle cx="520" cy="312.5" r="5.5" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+<rect x="76" y="70" width="108" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M76,95 V74 a4,4 0 0 1 4,-4 H180 a4,4 0 0 1 4,4 V95 Z" fill="#1e3a8a"/>
+<rect x="462.5" y="70" width="115" height="100" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M462.5,95 V74 a4,4 0 0 1 4,-4 H573.5 a4,4 0 0 1 4,4 V95 Z" fill="#1e3a8a"/>
+<rect x="844.9" y="78.5" width="130.1" height="83" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M844.9,103.5 V82.5 a4,4 0 0 1 4,-4 H971.1 a4,4 0 0 1 4,4 V103.5 Z" fill="#1e3a8a"/>
+<rect x="466" y="338.5" width="108" height="83" rx="4" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+<path d="M466,363.5 V342.5 a4,4 0 0 1 4,-4 H570 a4,4 0 0 1 4,4 V363.5 Z" fill="#1e3a8a"/>
+<text x="323.2" y="110" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">wyświetlany na</text>
+<text x="711.2" y="110" font-size="12" font-style="italic" fill="#334155" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">odbywa się w</text>
+<text x="529" y="258.2" font-size="12" font-style="italic" fill="#334155" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke">sprzedany na</text>
+<text x="130" y="87.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">FILM</text>
+<text x="84" y="111.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="108" y="111.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="108" y="128.5" font-size="12.5" fill="#0f172a">tytul</text>
+<text x="108" y="145.5" font-size="12.5" fill="#0f172a">rezyser</text>
+<text x="108" y="162.5" font-size="12.5" fill="#0f172a">czas_min</text>
+<text x="520" y="87.5" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">SEANS</text>
+<text x="470.5" y="111.5" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="494.5" y="111.5" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="494.5" y="128.5" font-size="12.5" fill="#0f172a">data</text>
+<text x="494.5" y="145.5" font-size="12.5" fill="#0f172a">godzina</text>
+<text x="494.5" y="162.5" font-size="12.5" fill="#0f172a">cena_biletu</text>
+<text x="910" y="96" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">SALA</text>
+<text x="852.9" y="120" font-size="10.5" font-weight="800" fill="#b91c1c">PK</text>
+<text x="876.9" y="120" font-size="12.5" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<text x="876.9" y="137" font-size="12.5" fill="#0f172a">numer</text>
+<text x="876.9" y="154" font-size="12.5" fill="#0f172a">liczba_miejsc</text>
+<text x="520" y="356" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">BILET</text>
+<text x="498" y="380" font-size="12.5" fill="#0f172a">rzad</text>
+<text x="498" y="397" font-size="12.5" fill="#0f172a">miejsce</text>
+<text x="498" y="414" font-size="12.5" fill="#0f172a">ulgowy</text>
+</g></svg></div>
+    <table class="pelna wypelnij wysokie">
+      <tr><th style="width:6%">Nr</th><th>Co jest źle na rysunku?</th><th>Jak powinno być?</th></tr>
+      <tr><td>1</td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="zad">
+    <h2><span>Zadanie 7.</span><span>Z Chena do Martina</span><span class="tryb">✏️ kartka A4</span><span class="spr"></span></h2>
+    <p>Platforma z grami — diagram w notacji Chena. Narysuj <b>ten sam model</b> w notacji Martina: wszystkie atrybuty, PK, oba znaki na każdym końcu linii. Uwaga: są tu <b>dwa</b> związki N:M z atrybutami.</p>
+    <div class="rys w80"><svg class="diagram" viewBox="0 0 1118.1 442.3" width="1118.1" height="442.3" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ER Platforma z grami w notacji Chena" font-family="Segoe UI,Arial,Helvetica,sans-serif">
+<g transform="translate(-28.3,-16.5)">
+<line x1="70.6" y1="67.8" x2="96.6" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="115.1" y1="57.5" x2="118.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="162.7" y1="69.5" x2="141.1" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="423.6" y1="64.8" x2="477.3" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="469.7" y1="60.5" x2="499.7" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="535.4" y1="62.1" x2="526.5" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="604.1" y1="67.3" x2="559.4" y2="90" stroke="#64748b" stroke-width="1.3"/>
+<line x1="437.6" y1="414.5" x2="482.9" y2="390" stroke="#64748b" stroke-width="1.3"/>
+<line x1="487.2" y1="418.4" x2="506.5" y2="390" stroke="#64748b" stroke-width="1.3"/>
+<line x1="535.7" y1="418.1" x2="526.5" y2="390" stroke="#64748b" stroke-width="1.3"/>
+<line x1="584.3" y1="410.8" x2="551.5" y2="390" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1015.6" y1="198.8" x2="981.8" y2="220" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1025" y1="227.3" x2="1006" y2="230.5" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1025.4" y1="252.2" x2="1006" y2="249.1" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1043" y1="277.7" x2="999.4" y2="260" stroke="#64748b" stroke-width="1.3"/>
+<line x1="176.7" y1="107.3" x2="272" y2="107.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="176.7" y1="112.7" x2="272" y2="112.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="464" y1="112.7" x2="368" y2="112.7" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="464" y1="107.3" x2="368" y2="107.3" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="520" y1="130" x2="520" y2="215" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="517.3" y1="350" x2="517.3" y2="265" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="522.7" y1="350" x2="522.7" y2="265" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="894" y1="223.1" x2="774.8" y2="187" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="576" y1="126.9" x2="695.2" y2="163" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="735" y1="130.5" x2="735" y2="150" stroke="#64748b" stroke-width="1.3"/>
+<line x1="894" y1="256.9" x2="767.3" y2="295.2" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="586.2" y1="350" x2="702.7" y2="314.8" stroke="#0f172a" stroke-width="1.6"/>
+<line x1="735" y1="349.5" x2="735" y2="330" stroke="#64748b" stroke-width="1.3"/>
+<ellipse cx="59.1" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="113.9" cy="44" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="174.8" cy="58" rx="22.9" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="409.1" cy="58" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="457.7" cy="48.7" rx="24.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="539.8" cy="48.7" rx="50.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="622.4" cy="58" rx="25.3" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="423.6" cy="422" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="478.5" cy="431.3" rx="31" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="540" cy="431.3" rx="23.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="601.9" cy="422" rx="31.3" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1028.8" cy="190.5" rx="16.8" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1047.6" cy="223.5" rx="23.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1051.6" cy="256.5" rx="27.6" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<ellipse cx="1072.2" cy="289.5" rx="60.2" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="320,85 368,110 320,135 272,110" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="520,215 553.9,240 520,265 486.1,240" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<polygon points="735,150 811.6,175 735,200 658.4,175" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<ellipse cx="735" cy="117" rx="34.3" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<polygon points="735,280 788.1,305 735,330 681.9,305" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+<ellipse cx="735" cy="363" rx="55.4" ry="13.5" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="63.3" y="90" width="113.4" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="464" y="90" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="451.9" y="350" width="136.2" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<rect x="894" y="220" width="112" height="40" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+<text x="59.1" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="53.3" y1="64.5" x2="64.9" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="113.9" y="48.3" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="174.8" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">kraj</text>
+<text x="409.1" y="62.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="403.2" y1="64.5" x2="414.9" y2="64.5" stroke="#0f172a" stroke-width="1"/>
+<text x="457.7" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">tytul</text>
+<text x="539.8" y="53" font-size="12.5" text-anchor="middle" fill="#0f172a">rok_wydania</text>
+<text x="622.4" y="62.3" font-size="12.5" text-anchor="middle" fill="#0f172a">cena</text>
+<text x="423.6" y="426.3" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="417.8" y1="428.5" x2="429.4" y2="428.5" stroke="#0f172a" stroke-width="1"/>
+<text x="478.5" y="435.6" font-size="12.5" text-anchor="middle" fill="#0f172a">nazwa</text>
+<text x="540" y="435.6" font-size="12.5" text-anchor="middle" fill="#0f172a">opis</text>
+<text x="601.9" y="426.3" font-size="12.5" text-anchor="middle" fill="#0f172a">punkty</text>
+<text x="1028.8" y="194.8" font-size="12.5" text-anchor="middle" font-weight="700" text-decoration="underline" fill="#0f172a">id</text>
+<line x1="1023" y1="197" x2="1034.6" y2="197" stroke="#0f172a" stroke-width="1"/>
+<text x="1047.6" y="227.8" font-size="12.5" text-anchor="middle" fill="#0f172a">nick</text>
+<text x="1051.6" y="260.8" font-size="12.5" text-anchor="middle" fill="#0f172a">email</text>
+<text x="1072.2" y="293.8" font-size="12.5" text-anchor="middle" fill="#0f172a">data_rejestracji</text>
+<text x="193.7" y="127.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="447" y="103.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="320" y="114.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">wydaje</text>
+<text x="508" y="152.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">1</text>
+<text x="532" y="338.5" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="520" y="244.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">ma</text>
+<text x="881.2" y="212.2" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">M</text>
+<text x="588.8" y="148.8" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="735" y="179.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">ma w bibliotece</text>
+<text x="735" y="121.3" font-size="12.5" text-anchor="middle" fill="#0f172a">godziny</text>
+<text x="874.3" y="255.9" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">M</text>
+<text x="605.9" y="362.1" font-size="16" font-weight="800" text-anchor="middle" fill="#b91c1c">N</text>
+<text x="735" y="309.3" font-size="12.5" font-weight="700" text-anchor="middle" fill="#78350f">zdobywa</text>
+<text x="735" y="367.3" font-size="12.5" text-anchor="middle" fill="#0f172a">data_zdobycia</text>
+<text x="120" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">WYDAWCA</text>
+<text x="520" y="115.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">GRA</text>
+<text x="520" y="375.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">OSIĄGNIĘCIE</text>
+<text x="950" y="245.3" font-size="15" font-weight="700" text-anchor="middle" fill="#1e3a8a">GRACZ</text>
+</g></svg></div>
+  </div>
+
+  <div class="zad">
+    <h2><span>Zadanie 8.</span><span>Od opisu klienta do diagramu</span><span class="tryb">✏️ kartka A4</span><span class="spr"></span></h2>
+    <div class="opis">Prowadzimy akademię piłkarską „Orlik” dla dzieci i młodzieży. O każdym zawodniku zapisujemy imię, nazwisko, PESEL, pozycję na boisku (bramkarz, obrońca, pomocnik albo napastnik), telefon do rodzica i numer na koszulce (dostaje go dopiero po pierwszym meczu).<br>
+    Zawodnicy są podzieleni na drużyny według rocznika. Drużyna ma nazwę, rocznik i miesięczną składkę. Każdy zawodnik gra w dokładnie jednej drużynie. W drużynie gra wielu zawodników — ale nowo założona drużyna może jeszcze nie mieć nikogo.<br>
+    Trener ma imię, nazwisko, telefon i numer licencji. Każda drużyna ma jednego trenera, a trener prowadzi najwyżej jedną drużynę — niektórzy trenerzy nie prowadzą żadnej, tylko jeżdżą na obozy.<br>
+    Latem i zimą organizujemy obozy: nazwa, miejscowość, data rozpoczęcia, data zakończenia i cena. Każdym obozem kieruje dokładnie jeden trener; trener może kierować wieloma obozami albo żadnym. Zawodnik może pojechać na wiele obozów albo na żaden, a na obóz jedzie wielu zawodników (świeżo ogłoszony obóz nie ma jeszcze nikogo). Przy zapisie na obóz zapisujemy datę zapisu i czy obóz jest już opłacony.</div>
+    <p><b>a)</b> Narysuj diagram w notacji <b>Chena</b> (każda encja: klucz + co najmniej 3 atrybuty).<br>
+    <b>b)</b> Narysuj diagram w notacji <b>Martina</b> (wszystkie atrybuty).<br>
+    <b>c)</b> Pod diagramem Martina zapisz dwa zdania kontrolne dla związku drużyna — zawodnik.</p>
+  </div>
+
+  <div class="szybsi">
+    <div class="tyt">Dla szybszych ⭐</div>
+    <div class="zad">
+      <h2><span>Zadanie 9.</span><span>Biuro podróży — diagram Martina</span><span class="tryb">✏️ kartka A4</span><span class="spr"></span></h2>
+      <div class="opis">Klient (imię, nazwisko, PESEL, data urodzenia, telefon, e-mail) trafia do naszej bazy dopiero przy pierwszej rezerwacji. Klient może mieć najwyżej jeden paszport (numer, data wydania, data ważności), a paszport zawsze należy do jednego klienta. Wycieczka (nazwa, kraj, data wyjazdu i powrotu, cena, liczba miejsc, rodzaj, opis) ma nocleg w dokładnie jednym hotelu (nazwa, miasto, gwiazdki, all inclusive); w hotelu organizujemy wiele wycieczek, choć z częścią hoteli dopiero negocjujemy i nie ma w nich jeszcze żadnej. Wycieczkę prowadzi najwyżej jeden pilot (city breaki jeżdżą bez pilota); pilot (imię, nazwisko, telefon, nr licencji, stawka za dzień) prowadzi wiele wycieczek — nowy pilot jeszcze żadnej. Klient rezerwuje wiele wycieczek, a na wycieczkę rezerwuje wielu klientów (nowa wycieczka może nie mieć jeszcze rezerwacji). Przy rezerwacji zapisujemy liczbę osób, datę rezerwacji i czy jest opłacona.</div>
+    </div>
+    <div class="zad">
+      <h2><span>Zadanie 10.</span><span>Klient zmienia zdanie</span><span class="tryb">✏️</span><span class="spr"></span></h2>
+      <p>Akademia „Orlik” zakłada drużyny futsalu: od teraz zawodnik może grać w <b>kilku</b> drużynach naraz (np. w drużynie swojego rocznika i w drużynie futsalu), ale nadal w co najmniej jednej.</p>
+      <div class="pole"><b>a)</b> Jaki to teraz związek (1:1 / 1:N / N:M)?<span class="l"></span></div>
+      <p style="margin-top:5px"><b>b)</b> Narysuj nowy fragment drużyna — zawodnik w notacji Martina (na kartce A4).<br>
+      <b>c)</b> Co zmieni się w <b>tabelach</b> (który klucz obcy zniknie, co się pojawi)?</p>
+      <div class="linie"><i></i><i></i></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
