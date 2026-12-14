@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSERT, UPDATE i DELETE — ściąga</title>
+<style>
+  :root{
+    --tlo:#f4f6fb;
+    --karta:#ffffff;
+    --granat:#1e3a8a;
+    --niebieski:#2563eb;
+    --jasny:#dbeafe;
+    --zielony:#15803d;
+    --jasnyziel:#dcfce7;
+    --pomarancz:#c2410c;
+    --jasnypom:#ffedd5;
+    --fiolet:#6d28d9;
+    --jasnyfiol:#ede9fe;
+    --czerwony:#b91c1c;
+    --jasnyczer:#fee2e2;
+    --szary:#475569;
+    --linia:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 18px 60px;
+    background:var(--tlo); color:#0f172a;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:17px; line-height:1.5;
+  }
+  .strona{max-width:1180px;margin:0 auto}
+  h1{font-size:2.6rem;text-align:center;margin:0 0 6px;color:var(--granat);letter-spacing:-.5px}
+  .podtytul{text-align:center;color:var(--szary);font-size:1.15rem;margin:0 0 34px}
+  h2{font-size:1.9rem;color:var(--granat);margin:46px 0 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h2 .nr{
+    background:var(--granat);color:#fff;border-radius:12px;width:46px;height:46px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem;flex:none;
+  }
+  h3{font-size:1.3rem;color:var(--granat);margin:26px 0 10px}
+  .wstep{color:var(--szary);margin:0 0 18px;font-size:1.05rem}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace}
+
+  /* ---------- TRZY POLECENIA ---------- */
+  .trzy{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:14px}
+  .polecenie{background:#fff;border:3px solid var(--linia);border-radius:16px;padding:14px 16px}
+  .polecenie h4{margin:0 0 2px;font-size:1.45rem;font-family:"SF Mono",Menlo,Consolas,monospace}
+  .polecenie p.co{margin:0 0 10px;color:var(--szary);font-size:1rem}
+  .polecenie.ins{border-color:var(--zielony)} .polecenie.ins h4{color:var(--zielony)}
+  .polecenie.upd{border-color:var(--niebieski)} .polecenie.upd h4{color:var(--niebieski)}
+  .polecenie.del{border-color:var(--czerwony)} .polecenie.del h4{color:var(--czerwony)}
+  .polecenie .msg{margin-top:8px;font-size:.88rem;color:var(--szary)}
+  .polecenie .msg b{color:#0f172a}
+
+  /* ---------- PRZED / PO ---------- */
+  .dwa{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .dwa > .kol{flex:1 1 450px;min-width:0;background:#fff;border:3px solid var(--linia);border-radius:16px;padding:14px 16px}
+  .dwa > .kol.przed{border-color:#dc2626}
+  .dwa > .kol.po{border-color:var(--zielony)}
+  .dwa > .kol.krok1{border-color:var(--niebieski)}
+  .dwa h4{margin:0 0 8px;font-size:1.2rem}
+  .dwa .przed h4{color:var(--czerwony)}
+  .dwa .po h4{color:var(--zielony)}
+  .dwa .krok1 h4{color:var(--niebieski)}
+  .wynik-maly{font-size:.9rem;color:var(--szary);margin:6px 0 0}
+
+  /* ---------- TABELE ---------- */
+  table.porownanie{border-collapse:collapse;width:100%;margin-top:14px;font-size:1rem;background:#fff}
+  table.porownanie th,table.porownanie td{border:2px solid var(--linia);padding:8px 12px;vertical-align:top}
+  table.porownanie thead th{background:var(--granat);color:#fff;font-size:1.02rem;text-align:left}
+  table.porownanie tbody th{background:#f1f5f9;color:var(--granat);text-align:left;white-space:nowrap}
+  table.porownanie code{background:var(--jasnyfiol);color:var(--fiolet);padding:1px 6px;border-radius:5px;font-weight:600}
+  table.porownanie td.kod{font-family:"SF Mono",Menlo,Consolas,monospace;font-weight:700;color:var(--czerwony);white-space:nowrap}
+  table.porownanie td.tak{color:var(--zielony);font-weight:700}
+  table.porownanie td.nie{color:var(--czerwony);font-weight:700}
+  .przewijana{overflow-x:auto}
+
+  /* ---------- SZKIELET ---------- */
+  .szkielet{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:6px 20px 14px;overflow-x:auto;margin-top:14px}
+  .szkielet .wiersz{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:baseline;padding:9px 0;border-bottom:1px dashed #334155}
+  .szkielet .wiersz:last-child{border-bottom:none}
+  .szkielet .kw{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:1.05rem;font-weight:700;color:#7dd3fc;white-space:pre}
+  .szkielet .kw.nowe{color:#fbbf24}
+  .szkielet .kw .opc{color:#64748b;font-size:.8rem;font-weight:400;display:block;font-family:"Segoe UI",system-ui,sans-serif}
+  .szkielet .cm{font-size:1rem;color:#cbd5e1}
+  .szkielet .cm b{color:#fff}
+  .szkielet .cm em{color:#94a3b8;font-style:normal;font-size:.9rem;display:block}
+  .szkielet .cm code{color:#fde68a}
+  .szkielet.szeroki .wiersz{grid-template-columns:490px 1fr}
+
+  /* ---------- KARTY ---------- */
+  .siatka{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:16px;margin-top:16px}
+  .karta{background:var(--karta);border:2px solid var(--linia);border-radius:14px;padding:14px 16px 16px;min-width:0}
+  .karta h4{margin:0 0 4px;font-size:1.15rem;color:var(--granat);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .karta h4 code{background:var(--jasny);color:var(--granat);padding:2px 8px;border-radius:6px;font-size:1rem}
+  .karta p.cel{margin:0 0 8px;font-size:.95rem;color:var(--szary)}
+  .karta.k-zla{border-color:#dc2626} .karta.k-zla h4{color:var(--czerwony)}
+  .karta.k-zla h4 code{background:var(--jasnyczer);color:var(--czerwony)}
+  .karta.k-gwiazda{border-color:var(--pomarancz)} .karta.k-gwiazda h4{color:var(--pomarancz)}
+  .karta.k-gwiazda h4 code{background:var(--jasnypom);color:var(--pomarancz)}
+  pre{
+    margin:0;background:#f1f5f9;border-left:4px solid var(--niebieski);border-radius:0 8px 8px 0;
+    padding:10px 12px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.93rem;line-height:1.55;
+  }
+  pre + pre{margin-top:8px}
+  pre .on{background:#fde68a;border-radius:3px}
+  pre .zle{background:#fecaca;border-radius:3px}
+  pre .kom{color:#64748b}
+  .wynik{margin-top:8px;font-size:.9rem;color:var(--zielony);background:var(--jasnyziel);border-radius:8px;padding:6px 10px}
+  .wynik b{color:#14532d}
+  .wynik.zly{color:var(--czerwony);background:var(--jasnyczer)}
+  .wynik.zly b{color:#7f1d1d}
+  table.mini{border-collapse:collapse;font-size:.88rem;margin-top:8px;width:100%}
+  table.mini th,table.mini td{border:1px solid var(--linia);padding:3px 8px;text-align:left}
+  table.mini thead th{background:var(--jasny);color:var(--granat)}
+  table.mini td.null{color:#94a3b8;font-style:italic}
+  table.mini td.dom{background:#fef9c3}
+  .pma-ok{
+    background:#ebf8e6;border:1px solid #79b465;border-radius:6px;padding:7px 11px;
+    font-size:.88rem;color:#2d6a1c;margin-top:8px;
+  }
+  .pma-blad{
+    background:#fff0f0;border:1px solid #e05252;border-radius:6px;padding:7px 11px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.85rem;color:#a40000;margin-top:8px;overflow-wrap:anywhere;
+  }
+  .pma-blad b{color:#7f1d1d}
+
+  .zasada{margin-top:16px;background:var(--jasnyziel);border:2px solid var(--zielony);border-radius:14px;padding:14px 18px}
+  .zasada h3{margin:0 0 6px;color:#14532d}
+  .zasada p{margin:0;font-size:1.05rem}
+  .zasada p + p{margin-top:6px}
+  .uwaga{margin-top:26px;background:#fff7ed;border:2px solid var(--pomarancz);border-radius:14px;padding:14px 18px}
+  .uwaga h3{margin:0 0 8px;color:var(--pomarancz)}
+  .uwaga ul{margin:0;padding-left:22px}
+  .uwaga li{margin:6px 0}
+  .uwaga code{background:#ffedd5;padding:1px 6px;border-radius:5px}
+  .stop{margin-top:26px;text-align:center;background:#fee2e2;border:2px dashed #dc2626;border-radius:14px;padding:12px 18px;color:#991b1b;font-size:1.05rem}
+  .stop b{font-size:1.15rem}
+
+  /* ---------- MAPA KLUCZY OBCYCH ---------- */
+  .mapa-wrap{overflow-x:auto;margin-top:14px;background:#fff;border:2px solid var(--linia);border-radius:16px;padding:18px 16px}
+  .mapa{display:grid;grid-template-columns:repeat(7,auto);align-items:center;justify-items:center;gap:6px 4px;min-width:860px}
+  .tab{border:3px solid var(--granat);border-radius:12px;padding:8px 14px;background:var(--jasny);font-family:"SF Mono",Menlo,Consolas,monospace;font-weight:700;color:var(--granat);text-align:center;font-size:1rem}
+  .tab small{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-weight:400;font-size:.78rem;color:var(--szary)}
+  .tab.bok{border-style:dashed;background:#f8fafc}
+  .strz{display:flex;flex-direction:column;align-items:center;font-size:.8rem;font-weight:700;line-height:1.15;text-align:center}
+  .strz .grot{font-size:1.6rem;line-height:1}
+  .strz.cas{color:var(--zielony)}
+  .strz.res{color:var(--czerwony)}
+  .strz.sn{color:var(--fiolet)}
+  .strz small{font-weight:400;color:var(--szary);font-size:.72rem}
+  .legenda-mapy{margin-top:12px;font-size:.92rem;color:var(--szary)}
+
+  /* ---------- REGUŁY KLUCZY ---------- */
+  .reguly{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+  .regula{background:#fff;border:3px solid var(--linia);border-radius:14px;padding:12px 14px}
+  .regula h4{margin:0 0 4px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:1.08rem}
+  .regula p{margin:0 0 6px;font-size:.95rem}
+  .regula .gdzie{font-size:.86rem;color:var(--szary)}
+  .regula.res{border-color:#dc2626} .regula.res h4{color:var(--czerwony)}
+  .regula.cas{border-color:var(--zielony)} .regula.cas h4{color:var(--zielony)}
+  .regula.sn{border-color:var(--fiolet)} .regula.sn h4{color:var(--fiolet)}
+  .regula.upd{border-color:var(--niebieski)} .regula.upd h4{color:var(--niebieski)}
+
+  /* ---------- PHPMYADMIN ---------- */
+  .pma{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:16px}
+  .pma .karta h4 .ikona{font-size:1.3rem}
+  .przycisk{display:inline-block;border:1px solid #aaa;border-radius:4px;background:linear-gradient(#fff,#e5e5e5);padding:1px 8px;font-size:.88rem;color:#111;white-space:nowrap}
+  .pole{display:inline-block;white-space:nowrap;font-size:.88rem}
+
+  @media (max-width:640px){
+    body{padding:18px 16px 40px}
+    h1{font-size:2rem}
+    h2{font-size:1.5rem}
+    .siatka{grid-template-columns:1fr}
+    .szkielet .wiersz,.szkielet.szeroki .wiersz{grid-template-columns:1fr;gap:4px}
+  }
+
+  @media print{
+    body{background:#fff;padding:0;font-size:11pt}
+    .strona{max-width:none}
+    h1{font-size:22pt}
+    h2{font-size:15pt;margin-top:18pt;page-break-after:avoid}
+    h3{page-break-after:avoid}
+    .karta,.uwaga,.zasada,.dwa > .kol,.polecenie,.regula,.mapa-wrap{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+    .przelam{page-break-before:always}
+    .siatka{grid-template-columns:1fr 1fr}
+    .szkielet{background:#fff;color:#000;border:1.5pt solid #000}
+    .szkielet .kw,.szkielet .kw.nowe{color:#000;text-decoration:underline}
+    .szkielet .cm,.szkielet .cm b,.szkielet .cm code{color:#000}
+    .mapa{min-width:0}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    .szkielet.szeroki .wiersz{grid-template-columns:330px 1fr}
+    .szkielet .kw{white-space:pre-wrap}
+  }
+</style>
+</head>
+<body>
+<div class="strona">
+
+  <h1>INSERT, UPDATE i DELETE</h1>
+  <p class="podtytul">Jak <b>dodawać, zmieniać i usuwać</b> dane — i jak nie zniszczyć bazy jednym poleceniem (baza <code>warsztat</code>)</p>
+
+  <!-- ================= 1. TRZY POLECENIA ================= -->
+  <h2><span class="nr">1</span> Trzy polecenia, które zmieniają dane</h2>
+  <p class="wstep">
+    Do tej pory <code>SELECT</code> tylko <b>czytał</b> — mogłeś pisać, co chcesz, i baza się nie zmieniała.
+    Te trzy polecenia <b>zmieniają dane na stałe</b>. Nie ma przycisku „Cofnij”.
+  </p>
+
+  <div class="trzy">
+    <div class="polecenie ins">
+      <h4>INSERT</h4>
+      <p class="co"><b>dodaje</b> nowe wiersze</p>
+<pre>INSERT INTO klienci (imie, nazwisko, telefon)
+VALUES ('Ida', 'Nowak', '700200200');</pre>
+      <div class="msg">phpMyAdmin: <b>Wstawiono wiersz: 1.</b></div>
+    </div>
+    <div class="polecenie upd">
+      <h4>UPDATE</h4>
+      <p class="co"><b>zmienia</b> wartości w istniejących wierszach</p>
+<pre>UPDATE klienci
+SET rabat = 10
+WHERE telefon = '516555444';</pre>
+      <div class="msg">phpMyAdmin: <b>1 zmodyfikowany rekord.</b></div>
+    </div>
+    <div class="polecenie del">
+      <h4>DELETE</h4>
+      <p class="co"><b>usuwa</b> całe wiersze</p>
+<pre>DELETE FROM klienci
+WHERE telefon = '700200200';</pre>
+      <div class="msg">phpMyAdmin: <b>Usunięto 1 wiersz.</b></div>
+    </div>
+  </div>
+
+  <div class="dwa">
+    <div class="kol krok1">
+      <h4>① Najpierw SELECT — zobacz, w co trafisz</h4>
+<pre>SELECT * FROM klienci
+<span class="on">WHERE telefon = '516555444'</span>;</pre>
+      <div class="wynik-maly">→ 1 wiersz: Kamil Ostrowski. Dokładnie ten, o którego chodzi? Tak → krok ②.</div>
+    </div>
+    <div class="kol po">
+      <h4>② Potem zmiana — z <u>tym samym</u> WHERE</h4>
+<pre>UPDATE klienci SET rabat = 10
+<span class="on">WHERE telefon = '516555444'</span>;</pre>
+      <div class="wynik-maly">→ „1 zmodyfikowany rekord.” Liczba zgadza się z SELECT-em → trafiłeś dobrze.</div>
+    </div>
+  </div>
+
+  <div class="zasada">
+    <h3>💡 Złota zasada</h3>
+    <p><b>Przed każdym <code>UPDATE</code> i <code>DELETE</code> uruchom <code>SELECT *</code> z tym samym <code>WHERE</code>.</b>
+       Widzisz dokładnie te wiersze, które zaraz zmienisz. W bazie <code>warsztat</code> jest dwóch Kowalskich —
+       <code>WHERE nazwisko = 'Kowalski'</code> zmieniłby obu.</p>
+    <p>Warunek najlepiej opierać na kolumnie <b>unikalnej</b>: <code>id</code>, <code>telefon</code>, <code>rejestracja</code>.</p>
+  </div>
+
+  <!-- ================= 2. INSERT ================= -->
+  <h2 class="przelam"><span class="nr">2</span> <code>INSERT</code> — dodawanie wierszy</h2>
+
+  <div class="szkielet">
+    <div class="wiersz"><span class="kw">INSERT INTO klienci</span><span class="cm"><b>Do której tabeli.</b></span></div>
+    <div class="wiersz"><span class="kw nowe">  (imie, nazwisko, telefon)<span class="opc">lista kolumn — zalecana</span></span><span class="cm"><b>Które kolumny podajesz</b> — w dowolnej kolejności.<em>pominięte kolumny dostaną wartość domyślną (<code>DEFAULT</code>) albo <code>NULL</code></em></span></div>
+    <div class="wiersz"><span class="kw">VALUES ('Ida', 'Nowak',</span><span class="cm"><b>Wartości</b> — w <b>tej samej kolejności</b> co lista kolumn, tyle samo sztuk.</span></div>
+    <div class="wiersz"><span class="kw">        '700200200');</span><span class="cm"><em>tekst i daty w apostrofach, liczby bez</em></span></div>
+  </div>
+
+  <h3>A. Formy zapisu</h3>
+  <div class="siatka">
+
+    <div class="karta">
+      <h4>Pełna lista kolumn</h4>
+      <p class="cel">Najczytelniej: każda kolumna nazwana, każda wartość na swoim miejscu. <code>id</code> pomijamy — nada go AUTO_INCREMENT.</p>
+<pre>INSERT INTO klienci (imie, nazwisko, telefon, email,
+                     miasto, rabat, data_rejestracji)
+VALUES ('Leon', 'Maj', '700100100', 'leon.maj@wp.pl',
+        'Gniezno', 0, '2026-12-01');</pre>
+      <div class="pma-ok">Wstawiono wiersz: 1.</div>
+    </div>
+
+    <div class="karta">
+      <h4>Pominięte kolumny → <code>DEFAULT</code> albo <code>NULL</code></h4>
+      <p class="cel">Podajesz tylko to, co musisz. Resztę uzupełnia baza (na żółto).</p>
+<pre>INSERT INTO klienci (imie, nazwisko, telefon)
+VALUES ('Ida', 'Nowak', '700200200');</pre>
+      <div class="przewijana"><table class="mini">
+        <thead><tr><th>id</th><th>imie</th><th>nazwisko</th><th>telefon</th><th>email</th><th>miasto</th><th>rabat</th><th>data_rejestracji</th></tr></thead>
+        <tbody><tr><td class="dom">32</td><td>Ida</td><td>Nowak</td><td>700200200</td><td class="null dom">NULL</td><td class="dom">Witkowo</td><td class="dom">0</td><td class="dom">dziś</td></tr></tbody>
+      </table></div>
+      <div class="wynik"><b>Skąd?</b> <code>id</code> — AUTO_INCREMENT, <code>miasto</code>/<code>rabat</code>/<code>data_rejestracji</code> — <code>DEFAULT</code> z definicji tabeli, <code>email</code> — brak domyślnej, ale może być pusty → <code>NULL</code>.</div>
+    </div>
+
+    <div class="karta">
+      <h4>Kilka wierszy jednym poleceniem</h4>
+      <p class="cel">Nawiasy oddzielone przecinkami, średnik dopiero na końcu.</p>
+<pre>INSERT INTO uslugi (nazwa, kategoria, cena, czas_min)
+VALUES ('Wymiana wycieraczek', 'mechanika', 40, 10),
+       ('Wymiana filtra kabinowego',
+        'klimatyzacja', 70, 20);</pre>
+      <div class="pma-ok">Wstawiono wiersze: 2.</div>
+      <div class="wynik zly"><b>Wszystko albo nic:</b> jeśli jeden wiersz łamie ograniczenie, nie wstawi się <b>żaden</b> z nich.</div>
+    </div>
+
+    <div class="karta">
+      <h4>Bez listy kolumn — styl egzaminacyjny</h4>
+      <p class="cel">Trzeba podać <b>wszystkie</b> kolumny w kolejności z zakładki <b>Struktura</b>. <code>NULL</code> za <code>id</code> = „nadaj numer”, słowo <code>DEFAULT</code> = „wartość domyślna”.</p>
+<pre>INSERT INTO klienci
+VALUES (<span class="on">NULL</span>, 'Adam', 'Lis', '700400400', NULL,
+        <span class="on">DEFAULT</span>, <span class="on">DEFAULT</span>, <span class="on">DEFAULT</span>);</pre>
+      <div class="pma-blad"><b>#1136</b> - Column count doesn't match value count at row 1</div>
+      <div class="wynik zly">…dostaniesz, gdy wartości jest za mało albo za dużo.</div>
+    </div>
+
+    <div class="karta">
+      <h4>AUTO_INCREMENT — nie wpisuj <code>id</code> sam</h4>
+      <p class="cel">Baza pamięta licznik i nadaje kolejne numery. Ręcznie podany zajęty numer:</p>
+<pre>INSERT INTO klienci (id, imie, nazwisko, telefon)
+VALUES (3, 'Jan', 'Duplikat', '700500500');</pre>
+      <div class="pma-blad"><b>#1062</b> - Duplicate entry '3' for key 'PRIMARY'</div>
+      <div class="wynik"><b>Dziury w numeracji są normalne:</b> licznik nie cofa się po <code>DELETE</code> ani po nieudanym <code>INSERT</code>. Nie „poprawiaj” ich.</div>
+    </div>
+
+    <div class="karta k-gwiazda">
+      <h4>⭐ <code>LAST_INSERT_ID()</code> — numer właśnie dodanego wiersza</h4>
+      <p class="cel">Dodajesz naprawę i od razu jej pozycje — potrzebujesz nowego <code>id</code> naprawy.</p>
+<pre>INSERT INTO naprawy (id_samochodu, id_mechanika, opis)
+VALUES (26, 1, 'Wymiana oleju');
+INSERT INTO pozycje_naprawy (id_naprawy, id_uslugi, cena)
+VALUES (<span class="on">LAST_INSERT_ID()</span>, 4, 180.00);</pre>
+      <div class="wynik zly"><b>Tylko w tym samym bloku!</b> Każde „Wykonaj” w phpMyAdmin to nowe połączenie — w następnym <code>LAST_INSERT_ID()</code> zwróci <code>0</code>.</div>
+    </div>
+
+  </div>
+
+  <h3>B. Jak zapisywać wartości</h3>
+  <div class="przewijana">
+  <table class="porownanie">
+    <thead><tr><th>Typ</th><th>Dobrze ✅</th><th>Źle ❌</th><th>Co się stanie</th></tr></thead>
+    <tbody>
+      <tr><th>tekst</th><td><code>'Kowalski'</code></td><td><code>Kowalski</code></td><td>baza szuka <b>kolumny</b> o tej nazwie: <b>#1054</b> Unknown column 'Kowalski'</td></tr>
+      <tr><th>liczba</th><td><code>154300</code></td><td><code>'154 300'</code>, <code>'dużo'</code></td><td><b>#1366</b> Incorrect integer value</td></tr>
+      <tr><th>ułamek</th><td><code>89.90</code> (kropka)</td><td><code>89,90</code> (przecinek)</td><td>przecinek rozdziela wartości → o jedną za dużo: <b>#1136</b></td></tr>
+      <tr><th>data</th><td><code>'2026-12-01'</code></td><td><code>'01.12.2026'</code></td><td><b>#1292</b> Incorrect date value — zawsze <code>'RRRR-MM-DD'</code></td></tr>
+      <tr><th>dziś / teraz</th><td><code>CURDATE()</code>, <code>NOW()</code></td><td><code>'CURDATE()'</code></td><td>w apostrofach to zwykły tekst, a nie funkcja</td></tr>
+      <tr><th>brak wartości</th><td><code>NULL</code></td><td><code>'NULL'</code>, <code>''</code></td><td><code>'NULL'</code> to napis z czterech liter, <code>''</code> — pusty tekst; oba to <b>nie</b> jest NULL</td></tr>
+      <tr><th>wartość domyślna</th><td><code>DEFAULT</code></td><td><code>'DEFAULT'</code></td><td>bez apostrofów — to słowo kluczowe (działa też w <code>UPDATE … SET rabat = DEFAULT</code>)</td></tr>
+      <tr><th>apostrof w tekście</th><td><code>'O''Neil'</code></td><td><code>'O'Neil'</code></td><td>apostrof kończy tekst → <b>#1064</b> błąd składni; apostrof w środku piszemy podwójnie</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ================= 3. OGRANICZENIA ================= -->
+  <h2 class="przelam"><span class="nr">3</span> Ograniczenia — baza broni się przed złymi danymi</h2>
+  <p class="wstep">
+    Ograniczenia (ang. <i>constraints</i>) zapisuje się w definicji tabeli. Każdy <code>INSERT</code> i <code>UPDATE</code>
+    jest z nimi sprawdzany — jeśli coś się nie zgadza, polecenie <b>w całości</b> się nie wykona, a phpMyAdmin pokaże kod błędu.
+    Zobaczysz je w zakładce <b>Struktura</b> (kolumny <b>Null</b> i <b>Domyślnie</b>, sekcja <b>Indeksy</b>, <b>Widok relacyjny</b>)
+    albo poleceniem <code>SHOW CREATE TABLE klienci;</code>.
+  </p>
+
+  <div class="przewijana">
+  <table class="porownanie">
+    <thead><tr><th>Ograniczenie</th><th>Co pilnuje</th><th>Przykład w bazie <code style="background:none;color:#fff">warsztat</code></th><th>Błąd, gdy złamiesz</th></tr></thead>
+    <tbody>
+      <tr><th>NOT NULL</th><td>kolumna nie może być pusta</td><td><code>naprawy.opis</code>, <code>klienci.telefon</code></td>
+          <td><b>#1364</b> Field 'opis' doesn't have a default value <small>— gdy kolumnę <b>pominiesz</b></small><br>
+              <b>#1048</b> Column 'opis' cannot be null <small>— gdy wpiszesz <code>NULL</code> wprost</small></td></tr>
+      <tr><th>DEFAULT</th><td>wartość wstawiana, gdy kolumnę pominiesz</td><td><code>miasto</code> = 'Witkowo', <code>rabat</code> = 0,<br><code>data_przyjecia</code> = <code>curdate()</code></td><td>— (to nie zakaz, tylko podpowiedź)</td></tr>
+      <tr><th>PRIMARY KEY</th><td>unikalny identyfikator wiersza</td><td><code>klienci.id</code>; w <code>pozycje_naprawy</code> <b>złożony</b>: (<code>id_naprawy</code>, <code>id_uslugi</code>)</td><td><b>#1062</b> Duplicate entry '3' for key 'PRIMARY'<br><small>złożony: Duplicate entry '73-13' for key 'PRIMARY'</small></td></tr>
+      <tr><th>UNIQUE</th><td>wartość nie może się powtórzyć</td><td><code>telefon</code>, <code>email</code>, <code>rejestracja</code>, <code>uslugi.nazwa</code></td><td><b>#1062</b> Duplicate entry '600100200' for key 'telefon'<br><small>NULL może się powtarzać — wielu klientów bez e-maila to nie problem</small></td></tr>
+      <tr><th>CHECK</th><td>warunek, który musi być prawdziwy</td><td><code>rabat_od_0_do_30</code>, <code>cena_dodatnia</code>,<br><code>zakonczenie_po_przyjeciu</code></td><td><b>#4025</b> CONSTRAINT `rabat_od_0_do_30` failed for …<br><small>nazwa ograniczenia mówi, co jest nie tak</small></td></tr>
+      <tr><th>ENUM</th><td>tylko wartości z listy</td><td><code>paliwo</code>: benzyna, diesel, LPG, hybryda, elektryczny</td><td><b>#1265</b> Data truncated for column 'paliwo'</td></tr>
+      <tr><th>typ i długość</th><td>rodzaj i rozmiar danych</td><td><code>telefon char(9)</code>, <code>przebieg int</code>, daty <code>date</code></td><td><b>#1406</b> Data too long · <b>#1366</b> Incorrect integer value · <b>#1292</b> Incorrect date value</td></tr>
+      <tr><th>FOREIGN KEY</th><td>wartość musi istnieć w tabeli-rodzicu</td><td><code>samochody.id_klienta</code> → <code>klienci.id</code></td><td><b>#1452</b> Cannot add or update a <b>child</b> row <small>— dziecko bez rodzica</small><br><b>#1451</b> Cannot delete or update a <b>parent</b> row <small>— patrz cz. 6</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="siatka">
+    <div class="karta k-zla">
+      <h4>CHECK przy <code>INSERT</code> i przy <code>UPDATE</code></h4>
+      <p class="cel">Ograniczenie działa przy <b>każdej</b> zmianie — nie tylko przy dodawaniu.</p>
+<pre>UPDATE klienci SET rabat = 40
+WHERE telefon = '516555444';</pre>
+      <div class="pma-blad"><b>#4025</b> - CONSTRAINT `rabat_od_0_do_30` failed for `warsztat`.`klienci`</div>
+      <div class="wynik"><b>CHECK</b> działa w MariaDB od wersji 10.2 (XAMPP ma nowszą). W starym MySQL (przed 8.0.16) był ignorowany.</div>
+    </div>
+    <div class="karta k-zla">
+      <h4>Klucz obcy: najpierw rodzic, potem dziecko</h4>
+      <p class="cel">Auto musi mieć istniejącego właściciela.</p>
+<pre>INSERT INTO samochody (id_klienta, rejestracja,
+                       marka, model, rok_produkcji)
+VALUES (<span class="zle">999</span>, 'PGN0X99', 'Opel', 'Corsa', 2010);</pre>
+      <div class="pma-blad"><b>#1452</b> - Cannot add or update a child row: a foreign key constraint fails (`warsztat`.`samochody`, CONSTRAINT `samochody_klienci` …)</div>
+      <div class="wynik"><b>Kolejność:</b> najpierw <code>INSERT</code> klienta, potem jego auta, potem naprawy.</div>
+    </div>
+  </div>
+
+  <div class="zasada">
+    <h3>💡 Tryb ścisły (STRICT)</h3>
+    <p>Błędy <b>#1265</b>, <b>#1364</b>, <b>#1366</b> i <b>#1406</b> pojawiają się tylko w trybie ścisłym (domyślnym w MariaDB).
+       Bez niego baza po cichu wpisałaby pusty tekst, ucięła napis albo wstawiła 0 — i dała tylko ostrzeżenie.
+       Dlatego <b>zawsze sprawdzaj SELECT-em</b>, co naprawdę trafiło do tabeli.</p>
+  </div>
+
+  <!-- ================= 4. UPDATE ================= -->
+  <h2 class="przelam"><span class="nr">4</span> <code>UPDATE</code> — zmiana istniejących wierszy</h2>
+
+  <div class="szkielet">
+    <div class="wiersz"><span class="kw">UPDATE uslugi</span><span class="cm"><b>Którą tabelę zmieniamy.</b></span></div>
+    <div class="wiersz"><span class="kw nowe">SET cena = cena + 20,<br>    czas_min = 45</span><span class="cm"><b>Co i na co zmienić</b> — kolumny oddzielone <b>przecinkiem</b>.<em>nowa wartość może zależeć od starej: <code>cena * 1.1</code>, <code>przebieg + 1000</code></em></span></div>
+    <div class="wiersz"><span class="kw">WHERE kategoria = 'klimatyzacja';<span class="opc">prawie zawsze obowiązkowe!</span></span><span class="cm"><b>Które wiersze.</b> Takie samo <code>WHERE</code> jak w <code>SELECT</code>: <code>AND</code>, <code>OR</code>, <code>IN</code>, <code>LIKE</code>, <code>BETWEEN</code>, <code>IS NULL</code>…<em>bez <code>WHERE</code> zmienisz <b>wszystkie</b> wiersze tabeli</em></span></div>
+  </div>
+
+  <div class="siatka">
+
+    <div class="karta">
+      <h4>Obliczenia w <code>SET</code></h4>
+      <p class="cel">Nowa wartość liczona ze starej. Podwyżka o 10% = <code>cena * 1.1</code>, obniżka o 10% = <code>cena * 0.9</code>.</p>
+<pre>UPDATE uslugi
+SET cena = cena + 20
+WHERE kategoria = 'klimatyzacja';</pre>
+      <div class="pma-ok">2 zmodyfikowane rekordy.</div>
+      <div class="wynik"><b>Efekt:</b> Napełnienie klimatyzacji 250.00 → 270.00, Odgrzybianie 150.00 → 170.00.<br>
+        <b>Uwaga:</b> uruchomione dwa razy = +40 zł. Każde „Wykonaj” to kolejna podwyżka (a 2 × 10% to +21%, nie +20%).</div>
+    </div>
+
+    <div class="karta">
+      <h4>Kilka kolumn naraz — <b>przecinek</b></h4>
+      <p class="cel">Pan Leon Maj przeprowadził się do Powidza i dostał 5% rabatu.</p>
+<pre>UPDATE klienci
+SET miasto = 'Powidz'<span class="on">,</span> rabat = 5
+WHERE telefon = '700100100';</pre>
+      <div class="pma-ok">1 zmodyfikowany rekord.</div>
+    </div>
+
+    <div class="karta k-zla">
+      <h4>Pułapka: <code>AND</code> zamiast przecinka</h4>
+      <p class="cel">Wygląda niewinnie, nie daje <b>żadnego błędu</b>…</p>
+<pre>UPDATE samochody
+SET przebieg = 150000 <span class="zle">AND</span> paliwo = 'diesel'
+WHERE rejestracja = 'PGN1B26';</pre>
+      <div class="pma-ok">1 zmodyfikowany rekord.</div>
+      <div class="wynik zly"><b>Co się stało?</b> Baza przeczytała to jako <code>przebieg = (150000 AND paliwo = 'diesel')</code> — wyrażenie logiczne.
+        Przebieg = <b>1</b> (prawda) albo <b>0</b> (fałsz), paliwo bez zmian. Dane zepsute bez ostrzeżenia.</div>
+    </div>
+
+    <div class="karta">
+      <h4>Wpisywanie i szukanie <code>NULL</code></h4>
+      <p class="cel">W <code>SET</code> — znak <code>=</code>. W <code>WHERE</code> — <code>IS NULL</code>.</p>
+<pre><span class="kom">-- usuń e-mail klientki:</span>
+UPDATE klienci SET email <span class="on">= NULL</span>
+WHERE telefon = '519888777';
+
+<span class="kom">-- klienci bez e-maila:</span>
+SELECT imie, nazwisko FROM klienci
+WHERE email <span class="on">IS NULL</span>;</pre>
+      <div class="wynik zly"><b>Uwaga:</b> <code>WHERE email = NULL</code> nie znajdzie <b>nic</b> — „0 zmodyfikowanych rekordów.” i żadnego błędu.</div>
+    </div>
+
+  </div>
+
+  <!-- ================= 5. DELETE ================= -->
+  <h2 class="przelam"><span class="nr">5</span> <code>DELETE</code> i <code>TRUNCATE</code> — usuwanie</h2>
+
+  <div class="dwa">
+    <div class="kol po">
+      <h4>✅ DELETE z warunkiem</h4>
+<pre>DELETE FROM uslugi
+WHERE nazwa = 'Wymiana wycieraczek';</pre>
+      <div class="wynik-maly">Usuwa <b>całe wiersze</b> spełniające warunek. Nie podajesz kolumn — <code>DELETE nazwa FROM …</code> to błąd.<br>
+        Chcesz wyczyścić jedną komórkę? To <code>UPDATE … SET kolumna = NULL</code>, nie <code>DELETE</code>.</div>
+    </div>
+    <div class="kol przed">
+      <h4>💀 DELETE bez warunku</h4>
+<pre>DELETE FROM naprawy;</pre>
+      <div class="wynik-maly">Usuwa <b>wszystkie</b> naprawy — a przez <code>ON DELETE CASCADE</code> także <b>wszystkie</b> pozycje napraw.
+        phpMyAdmin zapyta „Czy na pewno…?”, ale przy pośpiechu klika się „OK” odruchowo. Nie da się cofnąć (chyba że w transakcji — cz. 8).</div>
+    </div>
+  </div>
+
+  <h3>DELETE czy TRUNCATE?</h3>
+  <div class="przewijana">
+  <table class="porownanie">
+    <thead><tr><th></th><th><code style="background:none;color:#fff">DELETE FROM tabela [WHERE …]</code></th><th><code style="background:none;color:#fff">TRUNCATE TABLE tabela</code></th><th><code style="background:none;color:#fff">DROP TABLE tabela</code></th></tr></thead>
+    <tbody>
+      <tr><th>Co usuwa</th><td>wybrane wiersze (albo wszystkie)</td><td><b>wszystkie</b> wiersze, tabela zostaje</td><td><b>całą tabelę</b> razem ze strukturą</td></tr>
+      <tr><th><code>WHERE</code></th><td class="tak">tak</td><td class="nie">nie</td><td class="nie">nie</td></tr>
+      <tr><th>Licznik AUTO_INCREMENT</th><td>zostaje (następny id = stary + 1)</td><td class="tak">zerowany (następny id = 1)</td><td>—</td></tr>
+      <tr><th>Klucze obce</th><td>sprawdzane, działają CASCADE / SET NULL</td><td class="nie">na tabeli, na którą wskazuje klucz obcy — nie zadziała: <b>#1701</b></td><td class="nie">też zablokowany</td></tr>
+      <tr><th>Cofnięcie <code>ROLLBACK</code></th><td class="tak">tak (w transakcji)</td><td class="nie">nie</td><td class="nie">nie</td></tr>
+      <tr><th>Komunikat phpMyAdmin</th><td>Usunięto N wierszy.</td><td>MySQL zwrócił pusty wynik (zero wierszy).</td><td>MySQL zwrócił pusty wynik (zero wierszy).</td></tr>
+      <tr><th>Rodzaj</th><td>DML — zmiana danych</td><td colspan="2">DDL — zmiana struktury (wymaga uprawnienia <code>DROP</code>)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ================= 6. KLUCZE OBCE ================= -->
+  <h2 class="przelam"><span class="nr">6</span> Usuwasz rodzica — co z dziećmi? Reguły kluczy obcych</h2>
+  <p class="wstep">
+    Klucz obcy łączy wiersz-<b>dziecko</b> (np. samochód) z wierszem-<b>rodzicem</b> (jego właściciel). Przy definicji klucza
+    zapisuje się regułę: co ma się stać z dziećmi, gdy rodzic zostanie usunięty (<code>ON DELETE</code>) albo zmieni numer (<code>ON UPDATE</code>).
+  </p>
+
+  <div class="reguly">
+    <div class="regula res">
+      <h4>RESTRICT <small style="font-weight:400">(domyślnie)</small></h4>
+      <p><b>Zakaz.</b> Rodzica z dziećmi nie da się usunąć — błąd <b>#1451</b>, nic się nie zmienia.</p>
+      <div class="gdzie">Brak <code>ON DELETE</code> w definicji = RESTRICT (<code>NO ACTION</code> działa tak samo).<br><b>warsztat:</b> auto z historią napraw, usługa użyta w naprawach.</div>
+    </div>
+    <div class="regula cas">
+      <h4>ON DELETE CASCADE</h4>
+      <p><b>Kaskada.</b> Usuwasz rodzica → baza <b>sama</b> usuwa wszystkie jego dzieci.</p>
+      <div class="gdzie"><b>warsztat:</b> klient → jego samochody; naprawa → jej pozycje.</div>
+    </div>
+    <div class="regula sn">
+      <h4>ON DELETE SET NULL</h4>
+      <p><b>Wyczyść powiązanie.</b> Dzieci zostają, a ich klucz obcy dostaje <code>NULL</code>.</p>
+      <div class="gdzie">Kolumna musi dopuszczać NULL.<br><b>warsztat:</b> mechanik odchodzi → jego naprawy zostają „bez mechanika”.</div>
+    </div>
+    <div class="regula upd">
+      <h4>ON UPDATE CASCADE</h4>
+      <p><b>Przepisz numer.</b> Zmieniasz <code>id</code> rodzica → baza poprawia klucz obcy u dzieci.</p>
+      <div class="gdzie"><b>warsztat:</b> <code>UPDATE klienci SET id = 100 WHERE id = 2</code> → auta pana Bieleckiego mają <code>id_klienta = 100</code>.</div>
+    </div>
+  </div>
+
+  <h3>Mapa bazy <code>warsztat</code> — strzałka: od rodzica (usuwanego) do dziecka</h3>
+  <div class="mapa-wrap">
+    <div class="mapa">
+      <div class="tab">klienci<small>30 klientów</small></div>
+      <div class="strz cas">CASCADE<span class="grot">⟶</span><small>auta znikają</small></div>
+      <div class="tab">samochody<small>id_klienta</small></div>
+      <div class="strz res">RESTRICT<span class="grot">⟶</span><small>zakaz!</small></div>
+      <div class="tab">naprawy<small>id_samochodu, id_mechanika</small></div>
+      <div class="strz cas">CASCADE<span class="grot">⟶</span><small>pozycje znikają</small></div>
+      <div class="tab">pozycje_naprawy<small>id_naprawy, id_uslugi</small></div>
+
+      <div></div><div></div><div></div><div></div>
+      <div class="strz sn"><span class="grot">⟰</span>SET NULL<small>naprawy zostają</small></div>
+      <div></div>
+      <div class="strz res"><span class="grot">⟰</span>RESTRICT<small>zakaz!</small></div>
+
+      <div></div><div></div><div></div><div></div>
+      <div class="tab">mechanicy</div>
+      <div></div>
+      <div class="tab">uslugi</div>
+    </div>
+    <div class="legenda-mapy"><code>archiwum_napraw</code> nie ma kluczy obcych — można z niej usuwać (i <code>TRUNCATE</code>) bez żadnych konsekwencji dla innych tabel.</div>
+  </div>
+
+  <h3>Troje klientów chce usunąć dane (RODO) — co się stanie?</h3>
+  <div class="siatka">
+    <div class="karta">
+      <h4>Klientka bez aut</h4>
+<pre>DELETE FROM klienci WHERE telefon = '700200200';</pre>
+      <div class="pma-ok">Usunięto 1 wiersz.</div>
+      <div class="wynik">Nie ma dzieci — znika tylko Ida Nowak.</div>
+    </div>
+    <div class="karta">
+      <h4>Klient z autem, ale bez napraw</h4>
+<pre>DELETE FROM klienci WHERE telefon = '700100100';</pre>
+      <div class="pma-ok">Usunięto 1 wiersz.</div>
+      <div class="wynik"><b>Znika też auto Leona Maja</b> (CASCADE) — a komunikat mówi o <b>1</b> wierszu!
+        Wiersze usunięte kaskadą <b>nie są liczone</b>. Kaskada działa po cichu.</div>
+    </div>
+    <div class="karta k-zla">
+      <h4>Klientka z historią napraw</h4>
+<pre>DELETE FROM klienci WHERE telefon = '600100200';</pre>
+      <div class="pma-blad"><b>#1451</b> - Cannot delete or update a parent row: a foreign key constraint fails (`warsztat`.`<b>naprawy</b>`, CONSTRAINT `naprawy_samochody` …)</div>
+      <div class="wynik zly">Błąd mówi o tabeli <code>naprawy</code>, choć usuwasz klientkę! Kaskada chciała usunąć auta pani Adamskiej, ale auta mają naprawy (RESTRICT).
+        <b>Jeden zakaz w łańcuchu zatrzymuje całe polecenie</b> — nic się nie usunęło.</div>
+    </div>
+    <div class="karta">
+      <h4>Jak to sprawdzić <u>przed</u> usunięciem?</h4>
+      <p class="cel">Policz dzieci SELECT-em — przewiduj, potem usuwaj.</p>
+<pre>SELECT * FROM samochody
+WHERE id_klienta = 1;                <span class="kom">-- auta klientki</span>
+SELECT COUNT(*) FROM naprawy
+WHERE id_samochodu IN (SELECT id FROM samochody
+                       WHERE id_klienta = 1);</pre>
+      <div class="wynik">Reguły kluczy: tabela → <b>Struktura</b> → <b>Widok relacyjny</b> (kolumny <b>ON DELETE</b> / <b>ON UPDATE</b>).</div>
+    </div>
+  </div>
+
+  <!-- ================= 7. PODZAPYTANIA ================= -->
+  <h2 class="przelam"><span class="nr">7</span> Dane z innej tabeli: podzapytania i <code>INSERT … SELECT</code></h2>
+  <p class="wstep">Zamiast odczytywać numer i przepisywać go ręcznie — wstaw w to miejsce <code>SELECT</code> w nawiasie.</p>
+
+  <div class="siatka">
+
+    <div class="karta">
+      <h4>Warunek z innej tabeli: <code>WHERE … IN (SELECT …)</code></h4>
+      <p class="cel">Pani Adamska odbiera dziś wszystkie auta — kończymy jej naprawy „w trakcie”.</p>
+<pre>UPDATE naprawy
+SET status = 'zakonczona', data_zakonczenia = CURDATE()
+WHERE status = 'w trakcie'
+  AND id_samochodu <span class="on">IN (SELECT id FROM samochody
+                       WHERE id_klienta = 1)</span>;</pre>
+      <div class="wynik"><code>IN</code> — gdy podzapytanie może zwrócić <b>kilka</b> wartości (klientka ma dwa auta).</div>
+    </div>
+
+    <div class="karta">
+      <h4>Wartość z innej tabeli: <code>SET kol = (SELECT …)</code></h4>
+      <p class="cel">Yarisa pani Adamskiej (PGN1A12) kupił pan Bielecki (tel. 601200300).</p>
+<pre>UPDATE samochody
+SET id_klienta = <span class="on">(SELECT id FROM klienci
+                  WHERE telefon = '601200300')</span>
+WHERE rejestracja = 'PGN1A12';</pre>
+      <div class="wynik"><code>=</code> — podzapytanie musi zwrócić <b>dokładnie jedną</b> wartość. Inaczej:</div>
+      <div class="pma-blad"><b>#1242</b> - Subquery returns more than 1 row</div>
+    </div>
+
+    <div class="karta">
+      <h4><code>INSERT … SELECT</code> — kopiowanie wierszy</h4>
+      <p class="cel">Zamiast <code>VALUES</code> — zwykły <code>SELECT</code>. Wstawi się tyle wierszy, ile zwróci SELECT.</p>
+<pre>INSERT INTO archiwum_napraw (id_naprawy, rejestracja,
+                             opis, data_zakonczenia)
+<span class="on">SELECT n.id, s.rejestracja, n.opis, n.data_zakonczenia
+FROM naprawy n
+JOIN samochody s ON n.id_samochodu = s.id
+WHERE s.rejestracja = 'PGN1A11'
+  AND n.status = 'zakonczona'</span>;</pre>
+      <div class="pma-ok">Wstawiono wiersze: 6.</div>
+      <div class="wynik"><b>Kolumny SELECT-a</b> — w tej samej kolejności i liczbie co lista w <code>INSERT INTO (…)</code>. Najpierw uruchom sam SELECT!</div>
+    </div>
+
+    <div class="karta">
+      <h4><code>INSERT … SELECT</code> ze stałymi wartościami</h4>
+      <p class="cel">Dla każdego auta na gaz — zlecenie kontroli instalacji. Stałe wpisujesz wprost w SELECT.</p>
+<pre>INSERT INTO naprawy (id_samochodu, id_mechanika, opis)
+SELECT id, 3, 'Kontrola instalacji LPG'
+FROM samochody
+WHERE paliwo = 'LPG';</pre>
+      <div class="wynik"><code>id</code> pochodzi z tabeli, <code>3</code> i <code>'Kontrola instalacji LPG'</code> są takie same w każdym wierszu, reszta — <code>DEFAULT</code>.</div>
+    </div>
+
+  </div>
+
+  <!-- ================= 8. TRANSAKCJE ================= -->
+  <h2 class="przelam"><span class="nr">8</span> Transakcje — wszystko albo nic</h2>
+  <p class="wstep">
+    Transakcja to grupa poleceń, które mają się wykonać <b>razem</b>. Do <code>COMMIT</code> zmiany są „na próbę” —
+    <code>ROLLBACK</code> cofa wszystko, co zrobiono od <code>START TRANSACTION</code>.
+  </p>
+
+  <div class="szkielet szeroki">
+    <div class="wiersz"><span class="kw nowe">START TRANSACTION;</span><span class="cm"><b>Początek.</b> Od teraz zmiany nie są zatwierdzane automatycznie.<em>można też: <code>BEGIN;</code></em></span></div>
+    <div class="wiersz"><span class="kw">UPDATE uslugi SET aktywna = 'N'<br>WHERE nazwa = 'Odgrzybianie klimatyzacji';</span><span class="cm"><b>Zmiany</b> — dowolnie wiele <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code>.<em>stara usługa wycofana z cennika…</em></span></div>
+    <div class="wiersz"><span class="kw">INSERT INTO uslugi (nazwa, kategoria, cena)<br>VALUES ('Odgrzybianie ozonem',<br>        'klimatyzacja', 180);</span><span class="cm"><em>…a nowa dodana. Obie zmiany albo żadna — klient nie może trafić na cennik bez żadnego odgrzybiania.</em></span></div>
+    <div class="wiersz"><span class="kw nowe">COMMIT;<span class="opc">albo</span>ROLLBACK;</span><span class="cm"><b>COMMIT</b> — zatwierdź na stałe. <b>ROLLBACK</b> — cofnij wszystko od <code>START TRANSACTION</code>.</span></div>
+  </div>
+
+  <div class="siatka">
+    <div class="karta">
+      <h4>Bezpieczna próba: <code>ROLLBACK</code></h4>
+      <p class="cel">„Co by było, gdyby…” — bez żadnych skutków.</p>
+<pre>START TRANSACTION;
+DELETE FROM pozycje_naprawy;
+ROLLBACK;</pre>
+      <div class="pma-ok">MySQL zwrócił pusty wynik (zero wierszy).</div>
+      <div class="wynik">Komunikat dotyczy ostatniego polecenia (<code>ROLLBACK</code>). Sprawdź osobnym SELECT-em: wszystkie pozycje są na miejscu.</div>
+    </div>
+    <div class="karta k-zla">
+      <h4>Transakcja w phpMyAdmin — <b>jeden</b> blok</h4>
+      <p class="cel">Każde kliknięcie <b>Wykonaj</b> to nowe połączenie z bazą. Na końcu kliknięcia niezatwierdzona transakcja jest <b>wycofywana</b>.</p>
+<pre><span class="kom">-- Wykonaj nr 1:</span>
+START TRANSACTION;
+UPDATE uslugi SET cena = 999 WHERE id = 1;
+<span class="kom">-- Wykonaj nr 2:</span>
+COMMIT;    <span class="kom">-- za późno, zmiana już przepadła</span></pre>
+      <div class="wynik zly"><code>START TRANSACTION</code>, zmiany i <code>COMMIT</code>/<code>ROLLBACK</code> wklejaj <b>razem</b> i uruchamiaj jednym „Wykonaj”.</div>
+    </div>
+  </div>
+
+  <div class="uwaga">
+    <h3>⚠️ Czego <code>ROLLBACK</code> nie cofnie</h3>
+    <ul>
+      <li><b><code>TRUNCATE</code></b>, <code>DROP</code>, <code>CREATE</code>, <code>ALTER</code> — polecenia zmieniające strukturę same zatwierdzają transakcję. Po nich <code>ROLLBACK</code> nic nie przywróci.</li>
+      <li>Zmian wykonanych <b>bez</b> <code>START TRANSACTION</code> — normalnie każde polecenie zatwierdza się od razu (tryb <i>autocommit</i>).</li>
+      <li>Zmian po <code>COMMIT</code>.</li>
+    </ul>
+  </div>
+
+  <!-- ================= 9. PHPMYADMIN ================= -->
+  <h2 class="przelam"><span class="nr">9</span> phpMyAdmin — co warto wiedzieć</h2>
+
+  <div class="pma">
+    <div class="karta">
+      <h4><span class="ikona">🔍</span> <span class="przycisk">Symuluj zapytanie</span></h4>
+      <p class="cel">Przycisk obok <span class="przycisk">Wykonaj</span> (działa dla <code>UPDATE</code> i <code>DELETE</code>). Pokazuje, <b>ile wierszy</b> polecenie by zmieniło (<i>Matched rows</i>) — niczego nie zmieniając.</p>
+    </div>
+    <div class="karta">
+      <h4><span class="ikona">↩️</span> <span class="pole">☑ Przywróć po zakończeniu</span></h4>
+      <p class="cel">Pole pod oknem SQL. phpMyAdmin wykona polecenie i od razu je cofnie — komunikat kończy się dopiskiem <b>[Wystąpił ROLLBACK.]</b>. Dobre do sprawdzenia, ile wierszy się zmieni.</p>
+    </div>
+    <div class="karta">
+      <h4><span class="ikona">❓</span> „Czy na pewno chcesz wykonać…?”</h4>
+      <p class="cel">Pojawia się przy <code>DELETE</code>, <code>TRUNCATE</code>, <code>DROP</code> i <code>UPDATE</code> bez <code>WHERE</code>. <b>Przeczytaj</b>, zanim klikniesz OK.</p>
+    </div>
+    <div class="karta">
+      <h4><span class="ikona">📋</span> Widać tylko <b>ostatni</b> komunikat</h4>
+      <p class="cel">Po bloku z kilkoma poleceniami phpMyAdmin pokazuje komunikat ostatniego polecenia, które nie jest SELECT-em. Wyników SELECT-ów wklejonych między <code>UPDATE</code>/<code>DELETE</code> nie zobaczysz. <b>Kontrolny SELECT — w osobnym „Wykonaj”.</b></p>
+    </div>
+    <div class="karta">
+      <h4><span class="ikona">🛑</span> Zatrzymuje się na pierwszym błędzie</h4>
+      <p class="cel">Polecenia przed błędem <b>zostały wykonane</b> i zapisane, te po błędzie — <b>nie</b>. Popraw błędne polecenie i uruchom <b>tylko je i następne</b> — nie cały blok jeszcze raz (bo pierwsze wykonają się podwójnie).</p>
+    </div>
+    <div class="karta k-zla">
+      <h4><span class="ikona">🔒</span> <span class="pole">☑ Włącz sprawdzanie kluczy obcych</span></h4>
+      <p class="cel"><b>Nie odznaczaj!</b> Bez tego pola baza pozwoli np. usunąć klienta, którego auta mają naprawy — zostaną auta bez właściciela, a baza stanie się niespójna.</p>
+    </div>
+  </div>
+
+  <!-- ================= 10. BŁĘDY ================= -->
+  <h2 class="przelam"><span class="nr">10</span> Słowniczek błędów</h2>
+  <p class="wstep">phpMyAdmin pokazuje błąd jako <b>#kod - treść</b>. Kod mówi, <b>co</b> się stało; w treści szukaj nazwy kolumny, klucza albo ograniczenia.</p>
+
+  <div class="przewijana">
+  <table class="porownanie">
+    <thead><tr><th>Kod</th><th>Treść (początek)</th><th>Co znaczy</th><th>Co zrobić</th></tr></thead>
+    <tbody>
+      <tr><td class="kod">#1062</td><td>Duplicate entry '…' for key '…'</td><td>wartość już jest w kolumnie <code>UNIQUE</code> / <code>PRIMARY KEY</code></td><td>inna wartość; dla <code>id</code> — nie podawaj go wcale</td></tr>
+      <tr><td class="kod">#1364</td><td>Field '…' doesn't have a default value</td><td>pominięta kolumna <code>NOT NULL</code> bez <code>DEFAULT</code></td><td>dopisz kolumnę i wartość</td></tr>
+      <tr><td class="kod">#1048</td><td>Column '…' cannot be null</td><td>wpisane <code>NULL</code> do kolumny <code>NOT NULL</code></td><td>podaj prawdziwą wartość</td></tr>
+      <tr><td class="kod">#4025</td><td>CONSTRAINT `…` failed</td><td>złamane ograniczenie <code>CHECK</code></td><td>przeczytaj nazwę ograniczenia</td></tr>
+      <tr><td class="kod">#1265</td><td>Data truncated for column '…'</td><td>wartości nie ma na liście <code>ENUM</code></td><td>dozwolone wartości: zakładka <b>Struktura</b></td></tr>
+      <tr><td class="kod">#1406</td><td>Data too long for column '…'</td><td>tekst dłuższy niż <code>varchar(n)</code> / <code>char(n)</code></td><td>skróć tekst</td></tr>
+      <tr><td class="kod">#1366</td><td>Incorrect integer value</td><td>tekst w kolumnie liczbowej</td><td>liczba bez apostrofów i spacji</td></tr>
+      <tr><td class="kod">#1292</td><td>Incorrect date value</td><td>zły format daty</td><td><code>'RRRR-MM-DD'</code></td></tr>
+      <tr><td class="kod">#1136</td><td>Column count doesn't match value count</td><td>liczba wartości ≠ liczba kolumn</td><td>policz; przecinek w liczbie → kropka</td></tr>
+      <tr><td class="kod">#1452</td><td>Cannot add or update a child row</td><td>klucz obcy wskazuje na nieistniejący wiersz</td><td>najpierw dodaj rodzica / popraw numer</td></tr>
+      <tr><td class="kod">#1451</td><td>Cannot delete or update a parent row</td><td>rodzic ma dzieci, reguła RESTRICT (także na końcu łańcucha kaskad)</td><td>najpierw zajmij się dziećmi — albo nie usuwaj (np. <code>aktywna = 'N'</code>)</td></tr>
+      <tr><td class="kod">#1701</td><td>Cannot truncate a table referenced in a foreign key</td><td><code>TRUNCATE</code> na tabeli-rodzicu</td><td><code>DELETE FROM</code> zamiast <code>TRUNCATE</code></td></tr>
+      <tr><td class="kod">#1242</td><td>Subquery returns more than 1 row</td><td>po <code>=</code> podzapytanie zwróciło kilka wierszy</td><td><code>IN (…)</code> albo dokładniejszy warunek</td></tr>
+      <tr><td class="kod">#1054</td><td>Unknown column '…'</td><td>literówka w nazwie kolumny albo tekst bez apostrofów</td><td>sprawdź nazwę / dodaj apostrofy</td></tr>
+      <tr><td class="kod">#1064</td><td>You have an error in your SQL syntax … near '…'</td><td>błąd składni</td><td>szukaj tuż <b>przed</b> fragmentem z „near”: brak przecinka, apostrofu, nawiasu</td></tr>
+      <tr><td class="kod">#1142</td><td>… command denied to user</td><td>brak uprawnień (np. <code>DROP</code>)</td><td>to polecenie nie jest dla Ciebie 🙂</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="uwaga">
+    <h3>⚠️ Najczęstsze wpadki</h3>
+    <ul>
+      <li><b>Brak <code>WHERE</code></b> w <code>UPDATE</code> / <code>DELETE</code> — zmienia <b>wszystkie</b> wiersze. Najpierw SELECT z tym samym warunkiem.</li>
+      <li><b>Warunek trafia w kilka wierszy</b> — <code>WHERE nazwisko = 'Kowalski'</code>, a Kowalskich jest dwóch. Używaj kolumn unikalnych.</li>
+      <li><b><code>AND</code> zamiast przecinka w <code>SET</code></b> — brak błędu, zepsute dane (wpisane 0 albo 1).</li>
+      <li><b><code>= NULL</code> w <code>WHERE</code></b> — nic nie znajduje. Pisz <code>IS NULL</code>.</li>
+      <li><b>Liczba w apostrofach, tekst bez apostrofów</b>, przecinek zamiast kropki, data <code>'01.12.2026'</code>.</li>
+      <li><b>Ten sam <code>UPDATE</code> dwa razy</b> (np. podwyżka) — każde „Wykonaj” zmienia dane ponownie.</li>
+      <li><b>Kaskada po cichu</b> — „Usunięto 1 wiersz.” nie znaczy, że zniknął tylko jeden. Sprawdź reguły w <b>Widoku relacyjnym</b>.</li>
+      <li><b>Transakcja rozbita na kilka „Wykonaj”</b> — w phpMyAdmin cała musi być w jednym bloku.</li>
+    </ul>
+  </div>
+
+  <div class="zasada">
+    <h3>📝 Na egzaminie INF.03</h3>
+    <p>Polecenia mają postać: <i>„Zapytanie 1: wstawiające do tabeli … rekord …”, „Zapytanie 2: aktualizujące …”, „Zapytanie 3: usuwające …”</i>.
+       Każde zapytanie zapisujesz w pliku tekstowym (np. <code>kwerendy.txt</code>) i zwykle robisz zrzut ekranu wyniku.
+       Zapytania modyfikujące dane wykonuj <b>dokładnie raz</b> — jeśli coś pójdzie źle, popraw dane świadomie, a nie uruchamiając to samo jeszcze raz.</p>
+  </div>
+
+  <div class="stop">
+    <b>Gotowe!</b><br>
+    Najpierw SELECT, potem zmiana — i sprawdzenie osobnym SELECT-em. Ćwiczenia: <b>Zestaw 5 — INSERT, UPDATE i DELETE</b>.
+  </div>
+
+</div>
+</body>
+</html>
